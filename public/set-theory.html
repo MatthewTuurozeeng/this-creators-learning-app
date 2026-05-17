@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modular Learning</title>
+    <style>
+        /* Layout setup */
+        .layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            width: 250px;
+            background-color: #84ff00;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .module-link {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #005bb5;
+            border: none;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-link:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .module-link:hover:not(:disabled) {
+            background-color: #003f80;
+        }
+
+        .module-done {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* Main content styling */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .module {
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+        }
+
+        .quiz-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .quiz-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* General styling */
+        a body,
+        html {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .imageContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .img {
+            width: 80%;
+            border-top: 4px solid #007bff;
+            border-right: 4px solid #007bff;
+            border-left: 4px solid #007bff;
+            border-bottom: 4px solid #007bff;
+        }
+
+        h1,
+        h2 {
+            color: #0073e6;
+            align-self: center;
+        }
+
+        p,
+        ul {
+            line-height: 1.6;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #ff5733;
+        }
+
+        .example {
+            background: #f9f9f9;
+            border-left: 4px solid #0073e6;
+            padding: 10px;
+            margin: 15px 0;
+        }
+
+        .truth-table {
+            margin: 20px 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .truth-table th,
+        .truth-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .truth-table th {
+            background-color: #0073e6;
+            color: #ffffff;
+        }
+
+        /* Navbar styling */
+        .navbar {
+            display: flex;
+            justify-content: center;
+            background: #007bff;
+            padding: 10px 0;
+        }
+
+        .navbar a {
+            margin: 0 15px;
+            background: none;
+            padding: 8px 16px;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: #005bb5;
+        }
+
+        /* Button styling */
+        .quiz-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: #ffffff;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .quiz-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Overline Styling for Bar Notation */
+        .overline {
+            text-decoration: overline;
+        }
+
+        @media (max-width: 600px) {
+            .navbar a {
+                margin: 0 5px;
+                background: none;
+                padding: 8px 16px;
+                color: #ffffff;
+                text-decoration: none;
+                border-radius: 5px;
+                transition: background-color 0.3s;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background-color: #84ff00;
+
+                color: #fff;
+                padding: 10px 0;
+                display: flex;
+
+                flex-direction: column;
+                z-index: 1500;
+                overflow-y: auto;
+                height: auto;
+            }
+
+            .module-link {
+                padding: 10px;
+                margin: 5px 0;
+                background-color: #005bb5;
+                border: none;
+                color: white;
+                text-align: center;
+                cursor: pointer;
+                border-radius: 5px;
+                transition: background-color 0.3s;
+            }
+
+            .module-link:hover:not(:disabled) {
+                background-color: #003f80;
+            }
+
+            .main-content {
+                margin-top: 200px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <a href="set-theory.html">Set Theory</a>
+        <a href="boolean.html">Booleans</a>
+        <a href="performance.html">Check Current Grades</a>
+    </div>
+
+    <!-- Layout -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Modules</h2>
+            <button class="module-link" id="module1-link">
+                Module 1: Introduction to Sets
+                <span id="module1-status" class="module-done" style="display: none;">✔</span>
+            </button>
+            <button class="module-link" id="module2-link" disabled>
+                Module 2: More Set Operations and Identities
+                <span id="module2-status" class="module-done" style="display: none;">✔</span>
+            </button>
+        </div>
+
+        <!-- Main content -->
+        <div class="main-content">
+            <!-- Module 1 -->
+            <div class="module" id="module1">
+                <h1>Module 1: SETS</h1>
+                <div class="container">
+                    <h1>SETS-DEFINITION</h1>
+                    <p class="example">Set theory is a branch of mathematical logic that studies sets, which
+                        are collections of objects, fundamental in modern mathematics. This
+                        topic explores various subtopics such as subsets, unions, intersections,
+                        set differences, and the concept of power sets and Cartesian products.
+
+
+                    </p>
+
+                    <h2> You will be covering the following concepts in this section;</h2>
+                    <p>
+
+                        <li> Methods of describing sets</li>
+                        <li>Subsets</li>
+                        <li>Proper sets</li>
+                        <li>Cardinality</li>
+                        <li>Power Sets</li>
+                        <li> Tuple</li>
+                        <li> Truth Sets of Predicates</li>
+                        <li> Union of Sets</li>
+                        <li>Intersection of sets</li>
+                        <li>Complement of sets</li>
+                        <li>Set Differences</li>
+                        <li>Cartesian Products</li>
+                        <li>Set Identities</li>
+
+
+                    </p>
+
+                    <h2>SETS-DEFINITION</h2>
+
+                    <p class="example">
+                        A set is an unordered collection of objects, called elements or members
+                        of the set. A set is said to contain its elements.
+                        We write a ∈ A to denote that a is an element of the set A. The notation a ∉ A denotes
+                        that a is not an element of the set A.
+                    </p>
+
+                    <h2> DESCRIBING A SET</h2>
+                    <h2>1. ROSTER METHOD</h2>
+                    <p> S = {
+                        a,b,c,d}
+                    <ul>
+                        <li>Order is not important</li>
+                        S = {
+                        a,b,c,d} = {
+                        b,c,a,d}
+                        <p>
+                            <li>Each distinct object is either a member or not; listing more than once does not
+                                change the set.</li>
+                            S = {
+                            a,b,c,d} = {
+                            a,b,c,b,c,d} </li>
+                        </p>
+                        <p>
+                            <li> Elipses (...) may be used to describe a set without listing all of the
+                                members when the pattern is clear.</li>
+                        </p>
+                    </ul>
+                    <p>S = {
+                        a,b,c,d, ...,z }</p>
+                    <p>N = natural numbers = {0,1,2,3,...}</p>
+                    <p>Z = integers = {...,-3,-2,-1,0,1,2,3,...}</p>
+                    <p>Z⁺ = positive integers = {1,2,3,...}</p>
+                    <p>R = set of real numbers</p>
+                    <p> R+ = set of positive real numbers</p>
+                    <p> C = set of complex numbers.</p>
+                    <p>Q = set of rational numbers</p>
+                    </p>
+
+                    <h2>SET NOTATION</h2>
+
+                    <div class="example">
+                        <p>Set builder notation
+                            specifies the property or properties that all members must satisfy:</p>
+                        <p> S = {x | x is a positive integer less than 100}
+                        <p> O = {x ∈ Z⁺ | x is odd and x < 10} <p>• A predicate may be used:S = {x | P(x)} Example:
+                                S = {x | Prime(x)}</p>
+                        <p>• Interval notation
+                        <p>
+                        <p>[a,b] = {
+                            x |
+                            a ≤
+                            x ≤
+                            b}</p>
+                        <p>[a,b) = {
+                            x |
+                            a ≤
+                            x < b}</p>
+                                <p>(a,
+                                    b] = {
+                                    x |
+                                    a < x ≤ b}</p>
+                                        <p>(a,
+                                            b) = {
+                                            x |
+                                            a < x < b}</p>
+                                                <p>closed interval [a,b]</p>
+                                                <p>
+                                                    open interval (a,b)
+                                                </p>
+                    </div>
+
+                    <h2>SUBSETS</h2 <div class="imageContainer">
+                    <img src="images/subset.jpg" class="img" />
+                </div>
+
+
+                <div class="example">
+                    <p>
+                        The set A is a subset of B if and only if every element of A is also an element of B.</p>
+
+                    <p>use the notation A ⊆ B to indicate that A is a subset of the set B.
+                        We see that A ⊆ B if and only if the quantification
+                        ∀x(x ∈ A → x ∈ B)is true. </p>
+
+                    <p>Note that to show that A is not a subset of B we need only find one element x ∈ A with
+                        x ∉ B. Such an x is a counterexample to the claim that x ∈ A implies x ∈ B. </p>
+
+                    <p>Showing that A is a Subset of B To show that A ⊆ B, show that if x belongs to A then x
+                        also belongs to B.
+                        Showing that A is Not a Subset of B To show that A ⊄ B, find a single x ∈ A such that
+                        x ∉ B.
+                    </p>
+                </div>
+
+
+                <h2>PROPER SUBSETS</h2>
+                <div class="example">
+                    <p>
+                        If A ⊆ B, but A ≠B, then we say A is a proper subset of B, denoted by
+                        A ⊂ B.
+                        A
+                    <p>If there are exactly n distinct elements in S where n is a
+                        nonnegative integer, we say that S is finite. Otherwise it is infinite.</p>
+                </div>
+
+                <h2>CARDINALITY</h2>
+                <div class="example">
+
+                    <p>
+                        The cardinality of a finite set A, denoted by |A|, is
+                        the number of (distinct) elements of A.</p>
+                    <p>Examples:</p>
+                    <p>1. |ø| = 0</p>
+                    <p>2. Let S be the letters of the English alphabet. Then |S| = 26</p>
+                    <p>3. |{ø}| = 1</p>
+                    <p>4. The set of integers is infinite.
+
+                    </p>
+                </div>
+
+
+
+                <h2>POWER SETS AND TUPLE</h2>
+                <div class="imageContainer">
+                    <img src="images/powerset.jpg" class="img" />
+                </div>
+                <div class="example">
+
+                    <p>
+                        The set of all subsets of a set A, denoted P(A), is called the power set of A.</p>
+                    <p>Example: If A = {a,b} then P(A) = {ø, {a},{b},{a,b}}
+                    <p>• If a set has n elements, then the cardinality of the power set is 2ⁿ.
+                    <p>• The ordered n-tuple (a1,a2,...,an) is the ordered collection that has a1 as its first
+                        element and a2 as its second element and so on until an as its last element.</p>
+                    <p>• Two n-tuples are equal if and only if their corresponding elements are equal.
+                        (1,2)≠(2,1)</p>
+                    <p>• 2-tuples are called ordered pairs.</p>
+                    <p>• The ordered pairs (a,b) and (c,d) are equal if and only if a = c and b = d.
+
+                    </p>
+                </div>
+
+
+                <h2>TRUTH SETS OF PREDICATES </h2>
+                <div class="example">
+                    <p>
+                        Given a predicate P and a domain D, we define the truth set of P to be the
+                        set of elements in D for which P(x) is true. </p>
+                    <p>The truth set of P(x) is denoted by {𝑥 ∈ D| P(x)}</p>
+                    <p>Example: The truth set of 𝑃 where 𝑃(𝑥) 𝑖𝑠 “|𝑥| = 1” and the domain is the
+                        integers is the set {𝑥 ∈ 𝑍 |𝑥| = 1} = {−1,1}</p>
+                    <p>Example: What is the truth set of P (x) , {𝑥 ∈ 𝑍| 𝑥2 = 1.3}</p>
+
+                    </p>
+                </div>
+
+
+                <h2>UNION OF SETS</h2>
+
+                <div class="imageContainer">
+                    <img src="images/union.jpg" class="img" />
+                </div>
+                <div class="example">
+                    <p>
+                        Let A and B be sets. The union of the sets A and B, denoted by A ∪ B, is
+                        the set that contains those elements that are either in A or in B, or in
+                        both. An element x belongs to the union of the sets A and B if and only
+                        if x belongs to A or x belongs to B. This tells us that A ∪ B = {x | x ∈
+                        A ∨ x ∈ B}. </p>
+                    <p> The union of the sets {1, 3, 5} and {1, 2, 3} is the set {1,
+                        2, 3, 5}; that is, {1, 3, 5} ∪ {1, 2, 3} = {1, 2, 3, 5}.</p>
+                </div>
+
+
+
+
+
+                <h2>INTERSECTION OF SETS</h2>
+
+                <div class="imageContainer">
+                    <img src="images/intersection.jpg" class="img" />
+                </div>
+                <div class="example">
+                    <p>
+                        The intersection of two sets
+                        <span class="math-symbol">A<data-symbol="intersection"></span> and
+                        <span class="math-symbol">B</span> includes only the elements common to
+                        both sets. This operation is denoted
+                        <span class="math-symbol">A<data-symbol="intersection">B</span>.
+                        An element x belongs to the intersection of the sets A and B if and only if x belongs to A and
+                        x belongs to B. This tells us that
+                        A ∩ B = {x | x ∈ A ∧ x ∈ B}.
+                    </p>
+                </div>
+
+
+                <div id="Interactive Set Operations">
+                    <h2>VISUALIZATION</h2>
+                    <form id="setForm">
+                        <label for="universalSet">Universal Set :</label>
+                        <input type="text" id="universalSet" placeholder="e.g., 1,2,3,4,5" required />
+
+                        <label for="setA">Set A :</label>
+                        <input type="text" id="setA" placeholder="e.g., 1,2,3" required />
+
+                        <label for="setB">Set B:</label>
+                        <input type="text" id="setB" placeholder="e.g., 3,4,5" required />
+
+                        <button type="button" id="calculate">Calculate</button>
+                    </form>
+
+                    <div id="results">
+                        <h2>Results</h2>
+                        <p><strong>Union:</strong> <span id="union"></span></p>
+                        <p><strong>Intersection:</strong> <span id="intersection"></span></p>
+                        <p>
+                            <strong>Complement of A:</strong> <span id="complementA"></span>
+                        </p>
+                        <p>
+                            <strong>Complement of B:</strong> <span id="complementB"></span>
+                        </p>
+                        <p>
+                            <strong>Difference A - B:</strong> <span id="differenceAB"></span>
+                        </p>
+                        <p>
+                            <strong>Difference B - A:</strong> <span id="differenceBA"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!--</div>-->
+                <script>
+                    // Define special Math symbols
+                    const symbolDictionary = {
+                        subseteq: "&#x2286;",
+                        union: "&#x222A;",
+                        intersection: "&#x2229;",
+                        setdifference: "&#x2216;",
+                    };
+
+                    document.addEventListener("DOMContentLoaded", () => {
+                        const symbols = document.querySelectorAll(".math-symbol[data-symbol]");
+                        symbols.forEach((element) => {
+                            const symbolType = element.getAttribute("data-symbol");
+                            if (symbolDictionary[symbolType]) {
+                                element.innerHTML = symbolDictionary[symbolType];
+                            }
+                        });
+
+                        // Interactive Set Operations
+                        document.getElementById("calculate").addEventListener("click", () => {
+                            const universalSet = document
+                                .getElementById("universalSet")
+                                .value.split(",")
+                                .map((x) => x.trim());
+                            const setA = document
+                                .getElementById("setA")
+                                .value.split(",")
+                                .map((x) => x.trim());
+                            const setB = document
+                                .getElementById("setB")
+                                .value.split(",")
+                                .map((x) => x.trim());
+
+                            const union = (set1, set2) => [...new Set([...set1, ...set2])];
+                            const intersection = (set1, set2) =>
+                                set1.filter((x) => set2.includes(x));
+                            const difference = (set1, set2) =>
+                                set1.filter((x) => !set2.includes(x));
+                            const complement = (set, universe) =>
+                                universe.filter((x) => !set.includes(x));
+
+                            const unionAB = union(setA, setB);
+                            const intersectionAB = intersection(setA, setB);
+                            const complementOfA = complement(setA, universalSet);
+                            const complementOfB = complement(setB, universalSet);
+                            const differenceAB = difference(setA, setB);
+                            const differenceBA = difference(setB, setA);
+
+                            document.getElementById("union").textContent = `{ ${unionAB.join(
+                                ", "
+                            )} }`;
+                            document.getElementById(
+                                "intersection"
+                            ).textContent = `{ ${intersectionAB.join(", ")} }`;
+                            document.getElementById(
+                                "complementA"
+                            ).textContent = `{ ${complementOfA.join(", ")} }`;
+                            document.getElementById(
+                                "complementB"
+                            ).textContent = `{ ${complementOfB.join(", ")} }`;
+                            document.getElementById(
+                                "differenceAB"
+                            ).textContent = `{ ${differenceAB.join(", ")} }`;
+                            document.getElementById(
+                                "differenceBA"
+                            ).textContent = `{ ${differenceBA.join(", ")} }`;
+                        });
+                    });
+                </script>
+                <a href="https://bookingsite-28132.web.app/" class="quiz-button">Need A Tutor? Book One</a>
+                <a href="quiz11.html" class="quiz-button">Acess your Understanding</a>
+            </div>
+
+            <!-- Module 2 -->
+
+            <div class="module" id="module2">
+                <h2>Module 2: More About Set Operations and Identities</h2>
+                <div class="container">
+
+                    <div class="imageContainer">
+                        <img src="images/complement.jpg" class="img" />
+                    </div>
+                    <div class="example">
+                        <p>
+                            If A is a set, then the complement of the A (with respect to U),
+                            denoted by Ā is the set U – A Ā = {x ∈ U | x ∉ A}</p>
+                        <p>(The complement of A is sometimes denoted by Ac .)</p>
+                        <p>Example: If U is the positive integers less than 100, what is the complement of
+                            {x | x > 70}</p>
+                        <p>Solution: {x ∈ U | x ≤ 70} ={1,2,3,...,70} </p>
+                    </div>
+                    <h2>SET DIFFERENCES</h2>
+
+                    <div class="imageContainer">
+                        <img src="images/diff.jpg" class="img" />
+                    </div>
+                    <div class="example">
+                        <p>
+                            Let A and B be sets. The difference of A and B, denoted by A − B, is the set containing
+                            those
+                            elements that are in A but not in B. The difference of A and B is also called the complement
+                            of B with respect to A.
+                            The difference of sets A and B is sometimes denoted by A\B.
+                            An element x belongs to the difference of A and B if and only if x ∈ A and x ∉ B. This tells
+                            us
+                            that
+                            A − B = {x | x ∈ A ∧x ∉ B}.
+                        </p>
+                    </div>
+
+
+
+
+
+                    <h2>CARTESIAN PRODUCTS</h2>
+
+                    <div class="imageContainer">
+                        <img src="images/cartesian.jpg" class="img" />
+                    </div>
+                    <div class="example">
+                        <p>
+                            Let A and B be sets. The Cartesian product of A and B, denoted by A × B, is the set of all
+                            ordered pairs (a, b), where a ∈ A and b ∈ B. Hence,
+                            A × B = {(a, b) | a ∈ A ∧ b ∈ B}..</p>
+                        <p>
+                            Let A represent the set of all students at Ashesi University, and let B represent the set of
+                            all courses
+                            offered at the Ashesi.
+                        <p>What is the Cartesian product A × B and how can it be used?</p>
+                        <p>
+                            Solution: The Cartesian product A × B consists of all the ordered pairs of the form (a, b),
+                            where
+                            a is a student at the Ashesi university and b is a course offered at Ashesi. One way to use
+                            the set
+                            A × B is to represent all possible enrollments of students in courses at Ashesi university..
+                        </p>
+                    </div>
+
+
+
+
+
+                    <h2>SET IDENTITIES</h2>
+                    <p>
+                        The table below lists the most important set identities. We will prove several of these
+                        identities
+                        using three different methods.</p>
+                    <p>These methods are presented to illustrate that there are often many
+                        different approaches to the solution of a problem</p>
+
+                    <div class="imageContainer">
+                        <img src="images/table.jpg" class="img" />
+                    </div>
+
+                    <p>
+                        Use set builder notation and logical equivalences to establish the first De Morgan law A ∩ B =
+                        A ∪ B.</p>
+                    <p>Solution: We can prove this identity with the following steps</p>
+                    <div class="example">
+                        <table>
+                            <tr>
+                                <th>STEPS</th>
+                                <th>REASONS</th>
+                            </tr>
+                            <tr>
+                                <td>{x | x ∉ A ∩ B}</td>
+                                <td>by definition of complement</td>
+                            <tr>
+                                <td>{x | ¬(x ∈ (A ∩ B))}</td>
+                                <td>by definition of does not belong symbol</td>
+                            </tr>
+                            <td>{x | ¬(x ∈ A ∧ x ∈ B)}</td>
+                            <td> by definition of intersection</td>
+                            <tr>
+                                <td>{x | ¬(x ∈ A)∨¬(x ∈ B)}</td>
+                                <td> by the first De Morgan law for logical equivalences</td>
+                            <tr>
+                                <td>{x | x /∈ A ∨x /∈ B}</td>
+                                <td>by definition of does not belong symbol</td>
+                            <tr>
+                                <td>{x | x ∈ A ∨ x ∈ B} </td>
+                                <td>by definition of complement</td>
+                            <tr>
+                                <td>{x | x ∈ A ∪ B} </td>
+                                <td> by definition of union</td>
+                            <tr>
+                                <td> A ∪ B </td>
+                                <td>by meaning of set builder notation</td>
+                            </tr>
+                            </tr>
+                            </tr>
+                            </tr>
+                            </tr>
+                            </tr>
+
+                        </table>
+                    </div>
+                    <a href="https://bookingsite-28132.web.app/" class="quiz-button">Need A Tutor? Book One</a>
+
+                    <a href="quiz12.html" class="quiz-button">Access your understanding</a>
+
+                </div>
+
+            </div>
+
+
+
+
+
+
+
+            <script type="module">
+                import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+                import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+                import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+                const firebaseConfig = {
+                    apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+                    authDomain: "thiscreators.firebaseapp.com",
+                    projectId: "thiscreators",
+                    storageBucket: "thiscreators.firebasestorage.app",
+                    messagingSenderId: "1070013773991",
+                    appId: "1:1070013773991:web:0d17af4e19436d31370382",
+                    measurementId: "G-203D81E0DN"
+                };
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const database = getDatabase(app);
+
+                let currentUser = null;
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        checkProgress();
+                    } else {
+                        window.location.href = "index.html"; // Redirect if not authenticated
+                    }
+                });
+
+                function checkProgress() {
+                    const quiz1Ref = ref(database, `users/${currentUser.uid}/quizzes/set_theory/quiz1`);
+                    const quiz2Ref = ref(database, `users/${currentUser.uid}/quizzes/set_theory/quiz2`);
+
+                    onValue(quiz1Ref, (snapshot) => {
+                        const quiz1Data = snapshot.val();
+
+                        // Update status for Module 1
+                        if (quiz1Data && quiz1Data.score >= 7) {
+                            document.getElementById('module1-status').style.display = 'inline';
+                            document.getElementById('module2-link').disabled = false;
+                        }
+                    });
+
+                    onValue(quiz2Ref, (snapshot) => {
+                        const quiz2Data = snapshot.val();
+
+                        // Update status for Module 2
+                        if (quiz2Data && quiz2Data.score >= 7) {
+                            document.getElementById('module2-status').style.display = 'inline';
+
+                        }
+                    });
+                }
+
+                function showModule(moduleId) {
+                    // Hide all modules
+                    document.querySelectorAll('.module').forEach(module => {
+                        module.classList.remove('active');
+                    });
+                    // Show the selected module
+                    document.getElementById(`module${moduleId}`).classList.add('active');
+                }
+
+                // Sidebar navigation
+                document.getElementById('module1-link').addEventListener('click', () => showModule(1));
+                document.getElementById('module2-link').addEventListener('click', () => showModule(2));
+
+                // Default to Module 1
+                showModule(1);
+            </script>
+</body>
+
+</html>

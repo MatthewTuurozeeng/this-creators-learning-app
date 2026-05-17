@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Quizzes</title>
+    <style>
+        /* Global Styles */
+body, html {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f7f6;
+    color: #333;
+}
+
+/* Container for the quizzes */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+}
+
+/* Heading Styles */
+h1 {
+    text-align: center;
+    color: #333;
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+}
+
+/* Card Styles */
+.card {
+    width: 280px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.card h2 {
+    margin-bottom: 20px;
+    color: #007BFF;
+    font-size: 1.5rem;
+}
+
+/* Quiz List Styles */
+.quiz-list {
+    width: 100%;
+    list-style-type: none;
+    padding: 0;
+}
+
+.quiz-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.quiz-item:last-child {
+    border-bottom: none;
+}
+
+.quiz-item button {
+    padding: 8px 16px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.quiz-item button:hover {
+    background-color: #218838;
+}
+
+.quiz-item button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        align-items: center;
+    }
+    .card {
+        width: 90%;
+    }
+    h1 {
+    text-align: center;
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+}
+}
+
+/* Card Header (For the quiz topic) */
+.card-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #007BFF;
+    color: white;
+    font-size: 1.2rem;
+    width: 100%;
+    padding: 10px 0;
+    border-radius: 12px 12px 0 0;
+    margin-bottom: 15px;
+}
+
+/* Styling for the Take Quiz button */
+.take-quiz-button {
+    padding: 8px 16px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background-color 0.3s ease;
+    width: 100%;
+    margin-top: 10px;
+}
+/* Navbar styling */
+.navbar {
+            display: flex;
+            justify-content: center;
+            background: #007bff;
+            padding: 10px 0;
+        }
+        .navbar a {
+            margin: 0 15px;
+            background: none;
+            padding: 8px 16px;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        .navbar a:hover {
+            background-color: #005bb5;
+        }
+
+.take-quiz-button:hover {
+    background-color: #0056b3;
+}
+
+.take-quiz-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Media query for smaller devices */
+@media (max-width: 600px) {
+    .container {
+        flex-direction: column;
+        align-items: center;
+    }
+    .card {
+        width: 90%;
+    }
+
+    .navbar a {
+            margin: 0 2px;
+            background: none;
+            padding: 8px 16px;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+    
+}
+
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <a href="prologic.html">Propositional Logic</a>
+        <a href="set-theory.html">Set Theory</a>
+        <a href="boolean.html">Booleans</a>
+        <a href="performance.html">Check Current Grades</a>
+    </div>
+    <!-- Heading for the quizzes page -->
+    <h1>Choose a Topic and Start a Quiz</h1>
+
+    <!-- Main container for the quiz cards -->
+    <div class="container">
+        <!-- Boolean Functions Card -->
+        <div class="card">
+            <div class="card-header">Boolean Functions</div>
+            <ul class="quiz-list">
+                <li class="quiz-item">
+                    <span>Quiz 1</span>
+                    <button onclick="startQuiz('quiz1.html')">Take Quiz</button>
+                </li>
+                <li class="quiz-item">
+                    <span>Quiz 2</span>
+                    <button onclick="startQuiz('quiz2.html')">Take Quiz</button>
+                </li>
+                <li class="quiz-item">
+                    <span>Quiz 3</span>
+                    <button onclick="startQuiz('quiz3.html')">Take Quiz</button>
+    
+                </li>
+            </ul>
+        </div>
+
+        <!-- Set Theory Card -->
+        <div class="card">
+            <div class="card-header">Set Theory</div>
+            <ul class="quiz-list">
+                <li class="quiz-item">
+                    <span>Quiz 1</span>
+                    <button onclick="startQuiz('quiz11.html')">Take Quiz</button>
+                </li>
+                <li class="quiz-item">
+                    <span>Quiz 2</span>
+                    <button onclick="startQuiz('quiz12.html')">Take Quiz</button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Propositional Logic Card -->
+        <div class="card">
+            <div class="card-header">Propositional Logic</div>
+            <ul class="quiz-list">
+                <li class="quiz-item">
+                    <span>Quiz 1</span>
+                    <button onclick="startQuiz('quiz111.html')">Take Quiz</button>
+                </li>
+                <li class="quiz-item">
+                    <span>Quiz 2</span>
+                    <button onclick="startQuiz('quiz222.html')">Take Quiz</button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Function to redirect to a quiz page
+        function startQuiz(path) {
+            window.location.href =path;
+        }
+    </script>
+</body>
+</html>

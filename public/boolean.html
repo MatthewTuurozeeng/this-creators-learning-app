@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modular Learning</title>
+    <style>
+        
+        /* Layout setup */
+        .layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            width: 250px;
+            background-color: #84ff00;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .module-link {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #005bb5;
+            border: none;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-link:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .module-link:hover:not(:disabled) {
+            background-color: #003f80;
+        }
+
+        .module-done {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* Main content styling */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .module {
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+        }
+
+        .quiz-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .quiz-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* General styling */
+        a body,
+        html {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .imageContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .img {
+            width: 80%;
+            border-top: 4px solid #007bff;
+            border-right: 4px solid #007bff;
+            border-left: 4px solid #007bff;
+            border-bottom: 4px solid #007bff;
+        }
+
+        h1,
+        h2 {
+            color: #0073e6;
+            align-self: center;
+        }
+
+        p,
+        ul {
+            line-height: 1.6;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #ff5733;
+        }
+
+        .example {
+            background: #f9f9f9;
+            border-left: 4px solid #0073e6;
+            padding: 10px;
+            margin: 15px 0;
+        }
+
+        .truth-table {
+            margin: 20px 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .truth-table th,
+        .truth-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .truth-table th {
+            background-color: #0073e6;
+            color: #ffffff;
+        }
+
+        /* Navbar styling */
+        .navbar {
+            display: flex;
+            justify-content: center;
+            background: #007bff;
+            padding: 10px 0;
+        }
+
+        .navbar a {
+            margin: 0 15px;
+            background: none;
+            padding: 8px 16px;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: #005bb5;
+        }
+
+        /* Button styling */
+        .quiz-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: #ffffff;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .quiz-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Overline Styling for Bar Notation */
+        .overline {
+            text-decoration: overline;
+        }
+
+        @media (max-width: 600px) {
+            .navbar a {
+                margin: 0 5px;
+                background: none;
+                padding: 8px 16px;
+                color: #ffffff;
+                text-decoration: none;
+                border-radius: 5px;
+                transition: background-color 0.3s;
+            }
+            .sidebar {
+        position: fixed; 
+        top: 80px; 
+        left: 0;
+        width: 100%; 
+        background-color: #84ff00; 
+        color: #fff;
+        padding: 10px 0;
+        display: flex;
+        
+        flex-direction: column; 
+        z-index: 1500; 
+        overflow-y: auto; 
+        height: auto; 
+    }
+
+    .module-link {
+        padding: 10px;
+        margin: 5px 0;
+        background-color: #005bb5;
+        border: none;
+        color: white;
+        text-align: center;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+    }
+
+    .module-link:hover:not(:disabled) {
+        background-color: #003f80;
+    }
+
+   
+    .main-content {
+        margin-top: 200px; 
+        padding: 20px;
+    }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <a href="prologic.html">Propositional Logic</a>
+        <a href="set-theory.html">Set Theory</a>
+        <a href="performance.html">Check Current Grades</a>
+    </div>
+
+    <!-- Layout -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Modules</h2>
+            <button class="module-link" id="module1-link">
+                Module 1: Boolean Functions
+                <span id="module1-status" class="module-done" style="display: none;">✔</span>
+            </button>
+            <button class="module-link" id="module2-link" disabled>
+                Module 2: Minterms and Maxterms
+                <span id="module2-status" class="module-done" style="display: none;">✔</span>
+            </button>
+            <button class="module-link" id="module3-link" disabled>
+                Module 3: Digital Circuits
+                <span id="module3-status" class="module-done" style="display: none;">✔</span>
+            </button>
+        </div>
+
+        <!-- Main content -->
+        <div class="main-content">
+            <!-- Module 1 -->
+            <div class="module" id="module1">
+                <h1>Module 1: Boolean Functions</h1>
+                <div class="container">
+                    <h1 id="boolean_intro">Introduction to Boolean Functions</h1>
+                    <h2 class='highlight'>Section Summary</h2>
+                    <ul>
+                        <li>Introduction to Boolean Algebra</li>
+                        <li>Boolean Expressions and Boolean Functions</li>
+                        <li> Identities of Boolean Algebra</li>
+                        <li>Duality</li>
+                        <li>The Abstract Definition of a Boolean Algebra </li>
+                    </ul>
+                    <h2>Discrete and Boolean Functions</h2>
+                    <p>A function f: A<span class="math-symbol" data-symbol="implies"></span> B is an assignment of
+                        exactly one element of B to each element of A.</p>
+
+                    <p>Boolean functions are essential in computing, representing logical relationships in binary form.
+                        Each input and output in Boolean functions assumes values from the set {0,1}. These functions
+                        are foundational in digital logic and circuit design.</p>
+                    <p>When A, B are discrete (not continuous), the function f is said to be
+                        a discrete function.
+                    </p>
+                    <p>When A, B are the set {0,1}, the function f is a Boolean function.</p>
+                    <p>Two functions f: A<span class="math-symbol" data-symbol="implies"></span>B and g: A<span
+                            class="math-symbol" data-symbol="implies"></span>B are said to be the same (or
+                        identical) if their outputs are the same for each input in the
+                        domain A.
+                    </p>
+                    <h2>BOOLEAN FUNCTIONS AND TRUTH TABLE</h2>
+                    <p>A Boolean function with several inputs can also
+                        be displayed in truth table form, with all the
+                        inputs on the left and the (single) output on the
+                        right:
+                    </p>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>X (output)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h2>INTRODUCTION TO BOOLEAN ALGEBRA</h2>
+                    <ul>
+                        <li>Boolean algebra has rules for working with elements from
+                            the set {0, 1} together with the operators <span class="highlight">+</span> (Boolean sum),
+                            <span class="highlight">.</span> (Boolean product), and <span> </span><span
+                                class="highlight"> &#x0305; </span> (complement).
+                        </li>
+                        <li>
+                            These operators are defined by:
+                            <ul>
+                                <li><u>Boolean sum:</u>
+                                    1 + 1 = 1, 1 + 0 = 1, 0 + 1 = 1, 0 + 0 = 0 (disjunction, Or)
+                                </li>
+                                <li>
+                                    <u>Boolean product:</u> 1.1 = 1, 1 . 0 = 0, 0 .1 = 0,
+                                    0 . 0 = 0 (conjunction, And)
+                                </li>
+                                <li><u>Complement
+                                        : </u>
+                                    <span class="math-symbol" data-symbol="overline">0</span>=1, <span
+                                        class="math-symbol" data-symbol="overline">1</span>=0
+
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Example:</h3>Find the value of 1 . 0 + <span class="math-symbol"
+                            data-symbol="overline">(0 +1)</span> </p>
+                        <p>Solution : 1 . 0 +
+                            <span class="math-symbol" data-symbol="overline">(0 +1)</span> = 0 + <span
+                                class="math-symbol" data-symbol="overline">1</span>
+                        </p>
+                        <p>=0+0</p>
+                        <p>=0</p>
+                    </div>
+                    <h2>BOOLEAN EXPRESSIONS AND BOOLEAN FUNCTIONS</h2>
+                    <p>
+                    <h3 class="highlight">Definition :</h3> Let B={0,1}.</p>
+                    <P>Then B<sup>n</sup>={(x<sub>1</sub>,x<sub>2</sub>,...,x<sub>n</sub>) | x<sub>i</sub> <span
+                            class="math-symbol" data-symbol="element_of"></span>B for 1 <span class="math-symbol"
+                            data-symbol="less_than_or_equal_to"></span>i<span class="math-symbol"
+                            data-symbol="less_than_or_equal_to"></span>n} is the set of all possible n-tuples of 0s and
+                        1s. The variable is called a <u>Boolean variable</u> if it assumes values only from B, that is,
+                        if its only possible values are 0 and 1
+                    </P>
+
+                    <p>A function from B<sup>n</sup> to B is called a
+                        <u>Boolean function</u>
+                        of degree n.
+                    </p>
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Example: </h3>The function F(x, y) = x
+                        from the set of ordered pairs of
+                        Boolean variables to the set {0, 1} is
+                        a Boolean function of degree 2.
+                        </p>
+                    </div>
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Example: </h3>Find the values of the Boolean function
+                        represented by F(x,y,z)= xy+ <span class="math-symbol" data-symbol="overline">z</span>
+                        </p>
+                        <p>
+                        <h3 class="highlight">Solution: </h3>We use a table with a row for each
+                        combination of values of <span class="math-symbol">x</span>, <span class="math-symbol">y</span>,
+                        and <span class="math-symbol">z</span> to compute the
+                        values of F(x,y,z)
+                        </p>
+
+                        <table class="truth-table">
+                            <thead>
+                                <tr>
+                                    <th>x</th>
+                                    <th>y</th>
+                                    <th>z</th>
+                                    <th>xy</th>
+                                    <th><span class="math-symbol" data-symbol="overline">z</span></th>
+                                    <th>F(x,y,z)=xy + <span class="math-symbol" data-symbol="overline">z</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <p>
+                    <h3 class="highlight"> Definition:</h3>
+                    Boolean functions F and G of n
+                    variables are equal if and only if
+                    F(b<sub>1</sub>, b<sub>2</sub>, …, b<sub>n</sub>)= G(b<sub>1</sub>, b<sub>2</sub>, …, b<sub>n</sub>)
+                    whenever
+                    b<sub>1</sub>, b<sub>2</sub>, …, b<sub>n</sub> belong to B. Two different Boolean
+                    expressions that represent the same function are
+                    <u>equivalent.</u>
+                    </p>
+                    <p>
+                    <h3 class="highlight"> Definition: </h3> The complement of the Boolean function
+                    F is the function <span class="overline">F</span>
+                    , where
+                    </p>
+                    <p><span class="overline">F</span>(x<sub>1</sub>,x<sub>2</sub>,...,x<sub>n</sub>)= <span
+                            class="overline">F(x<sub>1</sub>,x<sub>2</sub>,...,x<sub>n</sub)></span>
+                    </p>
+
+                    <p>
+                    <h3 class="highlight">
+                        Definition:
+                    </h3>Let F and G be Boolean functions of
+                    degree n. The Boolean sum F + G and the
+                    Boolean product FG are defined by
+                    (F + G)(x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>) = F(x<sub>1</sub>, x<sub>2</sub>, …,
+                    x<sub>n</sub>) + G(x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>)
+                    </p>
+                    <p>
+                        (FG)(x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>) = F(x<sub>1</sub>, x<sub>2</sub>, …,
+                        x<sub>n</sub>)G(x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>)
+                    </p>
+                    <h2>IDENTITIES OF BOOLEAN ALGEBRA</h2>
+                    <div class="imageContainer">
+                        <img src="booleanidentity.png" loading="lazy" class="img">
+                    </div>
+
+                    <p>
+                    <h3 class="highlight">Note:</h3> Each identity can be proved using a
+                    table.
+                    </p>
+                    <p>
+                        The Boolean identities correspond to
+                        the identities of propositional logic
+                        and the set identities
+                    </p>
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Example:</h3>
+                        Show that the distributive law x(y + z) = xy + xz is
+                        valid.
+                        </p>
+                        <p>
+                        <h3 class="highlight">
+                            Solution:
+                        </h3>
+                        We show that both sides of this identity always take
+                        the same value by constructing this table.
+
+                        </p>
+                        <table class="truth-table">
+                            <thead>
+                                <tr>
+                                    <th>x</th>
+                                    <th>y</th>
+                                    <th>z</th>
+                                    <th>y+z</th>
+                                    <th>xy</th>
+                                    <th>xz</th>
+                                    <th>x(y+z)</th>
+                                    <th>xy+xz</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+                <a href="https://bookingsite-28132.web.app/" class="quiz-button">Need A Tutor? Book One</a>
+
+                <a href="quiz1.html" class="quiz-button">Acess your Understanding</a>
+            </div>
+
+            <!-- Module 2 -->
+            <div class="module" id="module2">
+                <h1>Module 2: Minterms and Maxterms</h1>
+                <div class="container">
+                    <h2>SUM-OF-PRODUCTS EXPANSION</h2>
+                    <p>
+                    <h3 class="highlight">
+                        Definition:
+                    </h3>
+                    A
+                    <u>literal </u>is a Boolean variable or its
+                    complement.
+                    </p>
+                    <p>
+                        A minterm
+                        of the Boolean variables x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub> is
+                        a Boolean product y<sub>1</sub>y<sub>2</sub>... y<sub>n</sub> ,
+                        where y<sub>i</sub> = x<sub>i</sub> or y<sub>i</sub> = <span class="math-symbol"
+                            data-symbol="overline">x</span><sub>i</sub> .
+                    </p>
+
+                    <p>
+                        Hence, a <u>minterm</u>
+                        is a product of n literals, with one
+                        literal for each variable.
+                    </p>
+
+                    <p>
+                        The
+                        <u>minterm</u> y<sub>1</sub>y<sub>2</sub>, …y<sub>n</sub> has value 1 if and only if
+                        each y<sub>i</sub> is 1. This occurs if and only if x<sub>i</sub> = 1 when y<sub>i</sub>
+                        = x<sub>i</sub> and x<sub>i</sub> = 0 when y<sub>i</sub> = <span class="math-symbol"
+                            data-symbol="overline">x</span><sub>i</sub>.
+                    </p>
+
+                    <p>
+                    <h3 class="highlight">Definition:</h3>The sum of minterms that represents a
+                    function is called the
+                    the
+                    <u>sum-of-products expansion or
+                        disjunctive normal form</u> of the Boolean function.
+                    </p>
+                    <h2>
+                        CONVERTING A TRUTH TABLE TO FUNCTIONAL NOTATION
+                    </h2>
+                    <p>
+                        You can represent a Boolean function in functional notation
+                        from a truth table in two ways:
+                    </p>
+
+                    <p>
+                        <u>Sum-of-Products (Disjunctive Normal Form):</u>
+                        Form a product (using logical <b>and</b>) term (called a minterm)
+                        for every case in which the output of the function is 1, and
+                        sum (using logical <b>or</b>) the terms
+                    </p>
+                    <p>
+                        <u>Product-of-Sums (Conjunctive Normal Form):</u>
+                        This is the complement of the DNF. Form a sum (using
+                        logical <b>or</b>) term (called a maxterm) for every case in
+                        which the output of the function is 0, and multiply (using
+                        logical <b>and</b>) the terms
+
+                    </p>
+                    <h2>
+                        SUM-OF-PRODUCTS EXPANSION
+
+                    </h2>
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">
+                            Example:
+                        </h3>
+                        Find Boolean expressions that represent the functions
+                        (i) F(x, y, z) and (ii) G(x, y, z) in Table 1.
+                        </p>
+                        <table class="truth-table">
+                            <tr>
+                                <th>x</th>
+                                <th>y</th>
+                                <th>z</th>
+                                <th>F</th>
+                                <th>G</th>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                        </table>
+                        <h4>Table 1</h4>
+
+                        <p>
+                        <h3 class="highlight"> Solution:
+
+                        </h3>
+                        </p>
+                        <table class="truth-table">
+                            <tr>
+                                <th>x</th>
+                                <th>y</th>
+                                <th>z</th>
+                                <th>F</th>
+                                <th>G</th>
+                                <th>Minterms (Both)</th>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>xy<span class="overline">z</span></td>
+
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>x<span class="overline">y</span>z</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td><span class="overline">x</span>y<span class="overline">z</span></td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td></td>
+                            </tr>
+                        </table>
+                        <p>
+                            (i) To represent F we need the one term x<span class="overline">y</span>z because this
+                            expression has the value 1 when x = z = 1 and y = 0.
+                        </p>
+                        <p>
+                            (ii) To represent the function G, we use the sum
+                            xy<span class="overline">z</span> + <span class="overline">x</span>y<span
+                                class="overline">z</span> because this expression has the value 1 when x = y
+                            = 1 and z = 0, or x = z = 0 and y = 1.
+                        </p>
+
+                    </div>
+
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Note:</h3>
+                        The general principle is that each combination of values of the variables for which
+                        the function has the value 1 requires a term in the Boolean sum that is the Boolean
+                        product of the variables or their complements.
+
+                        </p>
+                    </div>
+
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Example:</h3>
+                        Find the sum-of-products expansion for the function F(x,y,z)
+                        = (x + y) <span class="overline">z</span>.
+                        </p>
+                        <p>
+                        <h3 class="highlight">Solution:</h3>
+                        We use two methods, first using a table and second using
+                        Boolean identities.
+                        </p>
+                        <table class="truth-table">
+                            <tr>
+                                <th>x</th>
+                                <th>y</th>
+                                <th>z</th>
+                                <th>x+y</th>
+                                <th><span class="overline">z</span></th>
+                                <th>(x+y)<span class="overline">z</span></th>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                        </table>
+
+                        <p>
+                            Form the sum of minterms corresponding to each row of table that has the value .
+                        </p>
+                        <p>
+                            Including a tem for each row of the table for which F(x,y,z) = 1 gives
+                            us F(x, y, z) = xy<span class="overline">z</span> + x<span class="overline">y</span><span
+                                class="overline">z</span> + <span class="overline">x</span>y<span
+                                class="overline">z</span>.
+
+                        </p>
+
+                    </div>
+
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Example:</h3>
+                        Find the sum-of-products expansion for the function F(x,y,z) = (x + y) <span
+                            class="overline">z</span>.
+                        </p>
+                        <p>
+                            We now use Boolean identities to find the disjunctive normal form of
+                            F(x,y,z):
+                        </p>
+                        <p>
+                            F(x,y,x)= (x+y)<span class="overline">z</span>
+
+                        </p>
+                        <p>
+                            =x<span class="overline">z</span> + y<span class="overline">z </span> <span
+                                class="highlight">distributive law</span>
+                        </p>
+                        <p>
+                            =x1<span class="overline">z</span> + 1y<span class="overline">z </span> <span
+                                class="highlight">identity law</span>
+
+                        </p>
+                        <p>
+                            =x(y+<span class="overline">y</span>)<span class="overline">z</span> + (x+<span
+                                class="overline">x</span>)y<span class="overline">z</span> <span class="highlight">unit
+                                property</span>
+                        </p>
+                        <p>
+                            =xy<span class="overline">z</span> + x<span class="overline">y</span> <span
+                                class="overline">z</span> + xy<span class="overline">z</span> +<span
+                                class="overline">x</span>y<span class="overline">z</span> <span
+                                class="highlight">distributive law</span>
+                        </p>
+                        <p>
+                            =xy<span class="overline">z</span> + xy<span class="overline">z</span>+ x<span
+                                class="overline">y</span> <span class="overline">z</span> +<span
+                                class="overline">x</span>y<span class="overline">z</span> <span
+                                class="highlight">commutative law</span>
+
+                        </p>
+                        <p>
+                            =xy<span class="overline">z</span>+ x<span class="overline">y</span> <span
+                                class="overline">z</span> +<span class="overline">x</span>y<span
+                                class="overline">z</span> <span class="highlight">idempotent law</span>
+
+                        </p>
+
+                    </div>
+
+                    <h2>CONVERTING A TRUTH TABLE TO FUNCTIONAL NOTATION, EXAMPLE</h2>
+                    <h3 class="highlight">Sum-of-products (DNF) form:</h3>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>x</th>
+                                <th>y</th>
+                                <th>f</th>
+                                <th>minterm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td><span class="overline">x</span>y</td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>x<span class="overline">y</span></td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        so, sum-of-products form is: f(x,y)=<span class="overline">x</span>y + x<span
+                            class="overline">y</span>
+
+                    </p>
+
+
+                    <h3 class="highlight"> Product-of-sums (CNF) form</h3>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>x</th>
+                                <th>y</th>
+                                <th>f</th>
+                                <th>minterm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>(x+y)</td>
+                            </tr>
+                            <tr>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>(<span class="overline">x</span>+<span class="overline">y</span>)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        so, product-of-sums form is: f(x,y)=(x+y)(<span class="overline">x</span> + <span
+                            class="overline">y</span>)
+
+                    </p>
+
+
+                </div>
+                <a href="https://bookingsite-28132.web.app/" class="quiz-button">Need A Tutor? Book One</a>
+
+                <a href="quiz2.html" class="quiz-button">Access your understanding</a>
+            </div>
+
+            <div class="module" id="module3">
+                <h1>Module 3: Digital  Circuits</h1>
+                <div class="container">
+                    <h2>Application of Booleans: Digital Circuit</h2>
+                    <p>A digital circuit is a collection of gates that computes a
+                        digital (Boolean) function. Each gate implements a
+                        simplified Boolean operation such as “and”, “or”, “not”,
+                        “xor”, “nand”, “nor”.
+                    </p>
+                    <p>
+                        Digital circuits are specified using a truth table or using
+                        (Boolean) functional notation, in which addition means
+                        “or” and multiplication means “and” and the Laws
+                        of Boolean Algebra are followed from the equivalence
+                        identities.
+
+                    </p>
+                    <h2>
+                        LOGIC GATES
+                    </h2>
+                    <p>We construct circuits using gates, which take as input the values of two or
+                        more Boolean variables and produce one or more bits as output, and
+                        inverters, which take the value of a Boolean variable as input and produce
+                        the complement of this value as output.
+                    </p>
+                    <div class="imageContainer">
+                        <img src="images/basicGates.png" loading="lazy" alt="Basic Gates" class="img">
+                    </div>
+                    <h2>Click Below to Checkout This Simulator</h2>
+                    <div class="imageContainer">
+                        <a href="circuits.html" target="_parent"> <img src="images/circuitSimulator.jpeg"
+                                alt="circuit simulator" loading="lazy" class="img"></img>
+                        </a>
+                    </div>
+
+
+
+                    <h2>Combination of Gates</h2>
+                    <p>
+                        Combinatorial circuits
+                        can be constructed using
+                        a combination of
+                        inverters, OR gates, and
+                        AND gates. Gates may
+                        share input and the
+                        output of one or more
+                        gates may be input to
+                        another.
+                    </p>
+
+                    <p>
+                        Here are two ways of constructing a circuit that produces the output xy +<span
+                            class="overline">x</span>y
+                    </p>
+                    <div class="imageContainer">
+                        <img src="images/combinationOfGates.png" loading="lazy" alt="Combination of gates" class="img">
+
+                    </div>
+
+                    <div class="example">
+                        <p>
+                        <h3 class="highlight">Example:</h3>
+                        Can you construct circuits that prodcue these outputs?
+                        </p>
+                        <ol>
+                            <li>(x+y)<span class="overline">x</span></li>
+                            <li><span class="overline">x</span>.<span class="overline">(y+<span
+                                        class="overline">z</span>)</span></li>
+                            <li>(x+y+z)(<span class="overline">x</span>.<span class="overline">y</span>.<span
+                                    class="overline">z</span>)</li>
+                        </ol>
+
+                    </div>
+                    <div class="example">
+                        <h2>
+                            COFFEE, TEA OR MILK?
+                        </h2>
+                        <p>
+                            Ashesi's Automated Cafeteria orders a machine to dispense coffee,
+                            tea, and milk.
+                            Design the machine so that it has a button (input line) for each choice
+                            and so that a customer can have <b>at most one</b> of the three choices.
+                            Diagram the circuit to ensure that the “at most one” condition is met.
+                        </p>
+                        <p>
+                            Specify the input and output variables and the two states of each.
+                        <h3 class="highlight"><b>Input</b></h3>c = coffee button (1 = pushed, 0 = not pushed)
+                        t = tea button (1 = pushed, 0 = not pushed)
+                        m = milk button (1 = pushed, 0 = not pushed)
+                        <h3 class="highlight"><b>Output</b></h3>
+                        x = choice verifier (1 = acceptable input-deliver the choice
+                        selected; 0 = unacceptable input-light an error light)
+
+                        </p>
+                        <b>
+                            <p> Make a truth table</p>
+                        </b>
+                        <table class="truth-table">
+                            <thead>
+                                <tr>
+                                    <th>C</th>
+                                    <th>T</th>
+                                    <th>M</th>
+                                    <th>X</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>1
+                                </tr>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>0
+                                </tr>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>0</td>
+                                    <td>1
+                                </tr>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>1</td>
+                                    <td>1
+                                </tr>
+                                </tr>
+                                <tr>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0
+                                </tr>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>
+                            c = coffee button (1 = pushed, 0 = not pushed)
+                            t = tea button (1 = pushed, 0 = not pushed)
+                            m = milk button (1 = pushed, 0 = not pushed)
+
+                        </p>
+
+
+                        <b>
+                            <P>Write a Boolean expression</P>
+                        </b>
+                        <P>C.<span class="overline">T</span>.<span class="overline">M</span> + <span
+                                class="overline">C.</span>T.<span class="overline">M</span> + <span
+                                class="overline">C</span>.<span class="overline">T</span>.M</P>
+
+
+
+                    </div>
+
+                    <a href="https://bookingsite-28132.web.app/" class="quiz-button">Need A Tutor? Book One</a>
+                    <a href="quiz3.html" class="quiz-button">Access your understanding</a>
+                </div>
+            </div>
+
+
+
+
+            <script type="module">
+                import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+                import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+                import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+                const firebaseConfig = {
+                    apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+                    authDomain: "thiscreators.firebaseapp.com",
+                    projectId: "thiscreators",
+                    storageBucket: "thiscreators.firebasestorage.app",
+                    messagingSenderId: "1070013773991",
+                    appId: "1:1070013773991:web:0d17af4e19436d31370382",
+                    measurementId: "G-203D81E0DN"
+                };
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const database = getDatabase(app);
+
+                let currentUser = null;
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        checkProgress();
+                    } else {
+                        window.location.href = "index.html"; // Redirect if not authenticated
+                    }
+                });
+
+                function checkProgress() {
+                    const quiz1Ref = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz1`);
+                    const quiz2Ref = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz2`);
+                    const quiz3Ref = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz3`);
+
+
+                    onValue(quiz1Ref, (snapshot) => {
+                        const quiz1Data = snapshot.val();
+
+                        // Update status for Module 1
+                        if (quiz1Data && quiz1Data.score >= 7) {
+                            document.getElementById('module1-status').style.display = 'inline';
+                            document.getElementById('module2-link').disabled = false;
+                        }
+                    });
+
+                    onValue(quiz2Ref, (snapshot) => {
+                        const quiz2Data = snapshot.val();
+
+                        // Update status for Module 2
+                        if (quiz2Data && quiz2Data.score >= 7) {
+                            document.getElementById('module2-status').style.display = 'inline';
+                            document.getElementById('module3-link').disabled = false;
+
+                        }
+                    });
+                    onValue(quiz3Ref, (snapshot) => {
+                        const quiz3Data = snapshot.val();
+
+                        // Update status for Module 3
+                        if (quiz3Data && quiz3Data.score >= 7) {
+                            document.getElementById('module3-status').style.display = 'inline';
+
+                        }
+                    });
+
+                }
+
+                function showModule(moduleId) {
+                    // Hide all modules
+                    document.querySelectorAll('.module').forEach(module => {
+                        module.classList.remove('active');
+                    });
+                    // Show the selected module
+                    document.getElementById(`module${moduleId}`).classList.add('active');
+                }
+
+                // Sidebar navigation
+                document.getElementById('module1-link').addEventListener('click', () => showModule(1));
+                document.getElementById('module2-link').addEventListener('click', () => showModule(2));
+                document.getElementById('module3-link').addEventListener('click', () => showModule(3));
+
+
+                // Default to Module 1
+                showModule(1);
+            </script>
+</body>
+
+</html>

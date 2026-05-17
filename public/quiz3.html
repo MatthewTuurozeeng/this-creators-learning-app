@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boolean Functions Quiz</title>
+    <style>
+        body, html { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
+        .container { width: 80%; max-width: 800px; margin: 40px auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .question { margin: 20px 0; }
+        .answers label { display: block; padding: 8px; margin: 5px 0; background-color: #f8f8f8; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+        .answers input[type="radio"] { margin-right: 10px; }
+        button { padding: 10px 15px; background-color: #5cb85c; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        .explanation { margin-top: 10px; padding: 10px; background-color: #f0f0f0; border-left: 5px solid #ccc; display: none; }
+        .correct { border-left-color: #5cb85c; }
+        .incorrect { border-left-color: #d9534f; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Boolean Functions Quiz</h1>
+        <div id="quizContainer"></div>
+        <div id="result" style="display: none;"></div>
+        <div id="return" style="display: non;" class="quiz-button"><a href='boolean.html' id="returnLink" style="display: none;" class="quiz-button">Return to Modules</a></div>
+
+    </div>
+
+    <!-- Firebase JS SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+        import { getDatabase, ref, update, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+            authDomain: "thiscreators.firebaseapp.com",
+            projectId: "thiscreators",
+            storageBucket: "thiscreators.firebasestorage.app",
+            messagingSenderId: "1070013773991",
+            appId: "1:1070013773991:web:0d17af4e19436d31370382",
+            measurementId: "G-203D81E0DN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+
+        let currentUser = null;
+        let attemptCount = 0;
+        let lastScore =0;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+
+                // Fetch current attempts from the database
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz3`);
+                onValue(userRef, snapshot => {
+                    const quizData = snapshot.val();
+                    attemptCount = quizData && quizData.attempts ? quizData.attempts : 0;
+                    lastScore = quizData && quizData.score?quizData.score:0;
+                    loadQuestion(currentQuestionIndex); // Start loading the quiz
+                });
+            } else {
+                window.location.href = "index.html"; // Redirect to login if no user
+            }
+        });
+
+        const quizData = [
+  {
+    question: "What is the primary purpose of a digital circuit?",
+    answers: [
+      "To convert analog signals to digital signals",
+      "To compute a Boolean function using gates",
+      "To measure the voltage of electrical signals",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "A digital circuit is designed to compute Boolean functions by processing binary inputs through logic gates.",
+  },
+  {
+    question: "Which of the following gates produces the complement of its input?",
+    answers: [
+      "AND gate",
+      "NOT gate",
+      "OR gate",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The NOT gate produces the complement of its input by flipping the value (e.g., 1 becomes 0, and 0 becomes 1).",
+  },
+  {
+    question: "Which gate produces an output of 1 only if both inputs are 1?",
+    answers: [
+      "OR gate",
+      "NAND gate",
+      "AND gate",
+    ],
+    correctAnswer: 2,
+    explanation:
+      "The AND gate outputs 1 only when both of its inputs are 1, following the logical AND operation.",
+  },
+  {
+    question: "What is the output of an OR gate when one input is 1 and the other is 0?",
+    answers: [
+      "1",
+      "0",
+      "Undefined",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "An OR gate outputs 1 if at least one of its inputs is 1.",
+  },
+  {
+    question: "What is the Boolean expression for the output of a circuit with an AND gate and an OR gate combined as F = (x + y)z?",
+    answers: [
+      "F = x AND y OR z",
+      "F = (x OR y) AND z",
+      "F = x OR (y AND z)",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The circuit combines the OR operation (x + y) with the AND operation applied to z, giving F = (x OR y) AND z.",
+  },
+  {
+    question: "In Ashesi's cafeteria circuit design, what does the output X = 1 signify?",
+    answers: [
+      "A valid single selection has been made",
+      "No buttons have been pressed",
+      "Multiple selections have been made",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "X = 1 indicates a valid single selection (e.g., coffee, tea, or milk) and that the input is acceptable.",
+  },
+  {
+    question: "What is the Boolean expression for the output X in Ashesi's cafeteria problem?",
+    answers: [
+      "X = C + T + M",
+      "X = C.T.M + C.T̅.M̅ + C̅.T.M̅",
+      "X = C.T + M",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The expression X = C.T̅.M̅ + C̅.T.M̅ + C̅.T̅.M ensures that only one input is active at a time.",
+  },
+  {
+    question: "Which gate is used to detect equality between two binary inputs?",
+    answers: [
+      "XOR gate",
+      "AND gate",
+      "XNOR gate",
+    ],
+    correctAnswer: 2,
+    explanation:
+      "The XNOR gate detects equality and outputs 1 if both inputs are the same (either 0,0 or 1,1).",
+  },
+  {
+    question: "What is the output of a NAND gate when both inputs are 1?",
+    answers: [
+      "1",
+      "0",
+      "Undefined",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The NAND gate outputs 0 when both inputs are 1, as it is the complement of the AND gate.",
+  },
+  {
+    question:
+      "How can you construct a circuit that outputs F = xy + x̅y?",
+    answers: [
+      "Using one AND gate and one OR gate",
+      "Using two AND gates and one OR gate",
+      "Using two OR gates and one AND gate",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "To construct F = xy + x̅y, you need two AND gates to calculate xy and x̅y, and one OR gate to combine their outputs.",
+  },
+];
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuestion(index) {
+            const data = quizData[index];
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.innerHTML = `
+                <div class="question">${data.question}</div>
+                <div class="answers">
+                    ${data.answers.map((answer, idx) =>
+                        `<label><input type="radio" name="q${index}" value="${idx}">${answer}</label>`
+                    ).join('')}
+                </div>
+                <button id="submitButton">Done</button>
+                <div class="explanation"></div>
+            `;
+            document.getElementById('submitButton').addEventListener('click', submitAnswer);
+        }
+
+        function submitAnswer() {
+            const data = quizData[currentQuestionIndex];
+            const radios = document.querySelectorAll(`input[name="q${currentQuestionIndex}"]`);
+            const explanationDiv = document.querySelector('.explanation');
+            let answered = false;
+
+            radios.forEach((radio, index) => {
+                if (radio.checked) {
+                    answered = true;
+                    let explText = data.explanation;
+                    if (parseInt(radio.value) === data.correctAnswer) {
+                        score++;
+                        explanationDiv.className = 'explanation correct';
+                    } else {
+                        explanationDiv.className = 'explanation incorrect';
+                    }
+                    explanationDiv.innerHTML = explText;
+                    explanationDiv.style.display = 'block';
+                    document.querySelector('button').disabled = true;
+                    setTimeout(() => {
+                        if (currentQuestionIndex + 1 < quizData.length) {
+                            currentQuestionIndex++;
+                            loadQuestion(currentQuestionIndex);
+                        } else {
+                            showFinalScore();
+                        }
+                    }, 3000);
+                }
+            });
+
+            if (!answered) alert('Please select an answer.');
+        }
+
+        function showFinalScore() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('result').textContent = `Quiz Completed! Your score: ${score}/${quizData.length}`;
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('returnLink').style.display='block';
+
+
+            if (currentUser) {
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz3`);
+                attemptCount++; // Increment attempt count
+                update(userRef, {
+                    score: score >lastScore?score:lastScore,
+                    total: quizData.length,
+                    attempts: attemptCount,
+                    completed: true
+                })
+                .then(() => console.log("Quiz score and attempts updated successfully."))
+                .catch(error => console.error("Error updating score:", error));
+            }
+        }
+
+        window.onload = () => loadQuestion(currentQuestionIndex);
+    </script>
+</body>
+</html>

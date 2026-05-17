@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modular Learning</title>
+    <style>
+        
+        /* Layout setup */
+        .layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            width: 250px;
+            background-color: #84ff00;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        /* #style module link under topic areas*/
+        .module-link {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #005bb5;
+            border: none;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-link:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .module-link:hover:not(:disabled) {
+            background-color: #003f80;
+        }
+
+        .module-done {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* Main content styling */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .module {
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+        }
+        /*style quiz button*/
+        .quiz-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .quiz-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* General styling */
+        a body,
+        html {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .imageContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .img {
+            width: 80%;
+            border-top: 4px solid #007bff;
+            border-right: 4px solid #007bff;
+            border-left: 4px solid #007bff;
+            border-bottom: 4px solid #007bff;
+        }
+
+        h1,
+        h2 {
+            color: #0073e6;
+            align-self: center;
+        }
+
+        p,
+        ul {
+            line-height: 1.6;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #ff5733;
+        }
+
+        .example {
+            background: #f9f9f9;
+            border-left: 4px solid #0073e6;
+            padding: 10px;
+            margin: 15px 0;
+        }
+        /*style truth tables that are druwn*/
+
+        .truth-table {
+            margin: 20px 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .truth-table th,
+        .truth-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .truth-table th {
+            background-color: #0073e6;
+            color: #ffffff;
+        }
+
+        /* Navbar styling */
+        .navbar {
+            display: flex;
+            justify-content: center;
+            background: #007bff;
+            padding: 10px 0;
+        }
+
+        .navbar a {
+            margin: 0 15px;
+            background: none;
+            padding: 8px 16px;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: #005bb5;
+        }
+
+        /* Button styling */
+        .quiz-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: #ffffff;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .quiz-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Overline Styling for Bar Notation */
+        .overline {
+            text-decoration: overline;
+        }
+
+        /*Mobile responsiveness*/
+        @media (max-width: 600px) {
+            .navbar a {
+                margin: 0 5px;
+                background: none;
+                padding: 8px 16px;
+                color: #ffffff;
+                text-decoration: none;
+                border-radius: 5px;
+                transition: background-color 0.3s;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background-color: #84ff00;
+                color: #fff;
+                padding: 10px 0;
+                display: flex;
+
+                flex-direction: column;
+                z-index: 1500;
+                overflow-y: auto;
+                height: auto;
+            }
+
+            .module-link {
+                padding: 10px;
+                margin: 5px 0;
+                background-color: #005bb5;
+                border: none;
+                color: white;
+                text-align: center;
+                cursor: pointer;
+                border-radius: 5px;
+                transition: background-color 0.3s;
+            }
+
+            .module-link:hover:not(:disabled) {
+                background-color: #003f80;
+            }
+
+            .main-content {
+                margin-top: 200px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <a href="set-theory.html">Set Theory</a>
+        <a href="boolean.html">Booleans</a>
+        <a href="performance.html">Check Current Grades</a>
+    </div>
+
+    <!-- Layout -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Modules</h2>
+            <button class="module-link" id="module1-link">
+                Module 1: Propositional Logic Basics
+                <span id="module1-status" class="module-done" style="display: none;">✔</span>
+            </button>
+            <button class="module-link" id="module2-link" disabled>
+                Module 2: Implications
+                <span id="module2-status" class="module-done" style="display: none;">✔</span>
+            </button>
+        </div>
+
+        <!-- Main content -->
+        <div class="main-content">
+            <!-- Module 1 -->
+            <div class="module" id="module1">
+                <h1>Module 1: Propositional Logic Basics</h1>
+                <div class="container">
+                    <h1>Propositional Logic</h1>
+                    <p class="example">Propositional logic is a simple form of logic
+                        that's used to represent real-world facts as formulas.
+                        It's used in many fields, including:
+                        Mathematics: Proving theorems, establishing logical relationships, and studying the foundations
+                        of mathematics
+
+                        Artificial intelligence: Representing and manipulating knowledge in the form of logical
+                        statements
+
+                        Computer science: Computers use propositional logic to determine what to do and when based on
+                        whether statements are true or false
+                    </p>
+                    <!--create list of topics to be convered in this learning platform-->
+                    <h2> You will be covering the following concepts in this section;</h2>
+                    <p>
+                    <ul class=>
+                        <li> Propositions</li>
+                        <li>Connectives</li>
+                        <li>Negation</li>
+                        <li>Conjunction</li>
+                        <li>Disjunction</li>
+                        <li> Disjunction</li>
+                        <li> Implication; contrapositive, inverse, converse</li>
+                        <li> Biconditional</li>
+                        <li>Truth Tables</li>
+                    </ul>
+                    </p>
+
+                    <h2>How to define propositional Logic</h2>
+
+                    <p class="example"> Propositional logic is the study of how to combine statements to
+                        form more complex statements, and how the truth value of the
+                        whole statement depends on the truth values of the parts.
+                        Proposition is a declarative sentence that is either true or false (but not both).
+                    </p>
+                    <h2 class="example"> Examples of Propositions
+                        (i.e statements that are either true or false and not both)</h2>
+                    <p>
+                    <ul class="example">
+                        <li> Ghana is in North America</li>
+                        <li>1+1 = 2</li>
+                        <li>It is raining (here, now)</li>
+                    </ul>
+                    </p>
+                    <h2> Not Propositions</h2>
+                    <p> The truth values (i.e of these examples cannot be determined unless there
+                        is more information)
+                    </p>
+                    <ul>
+                        <li>x + y = z</li>
+                        <li>Where is it?</p>
+                        </li>
+                    </ul>
+                    <h2>Compound Proposition</h2>
+                    <p>A compound proposition is a proposition formed
+                        from existing propositions using the logical operators.
+                        These logical operators are;
+                    <ul>
+                        <li>Not: ¬ (also known as negation)</li>
+                        <li>And: ∧ (also known as conjunction)</li>
+                        <li>Or: ∨ (also known as disjunction)</li>
+                        <li>Exclusive Or: ⊕ </li>
+                        <li>Implication: → (also known as if-then, implies, or conditional)</li>
+                        <li>Bi-Conditional: ↔ (also known as if-and-only-if)</li>
+
+                    </ul>
+                    </p>
+
+                    <h2>Constructing Propositions</h2>
+                    <p>Propositions are constructed using;
+                    <ul>
+                        <li>Propositional variables; p,q,r,s etc.</li>
+                        <li>Truth values (T or F)</li>
+                        <li>logical Connectives
+                            <ul>
+                                <li>Negation ¬</li>
+                                <li>Conjunction ∧</li>
+                                <li>Disjunction ∨</li>
+                                <li>Implication →</li>
+                                <li>Biconditional ↔</li>
+                            </ul>
+
+                        <li> Other Propositions</li>
+
+                    </ul>
+
+                    </p>
+                    <h2>Truth Table</h2>
+                    <p>
+                        A truth table displays the relationships between the truth values of propositions.
+                        All possible truth values are displayed in a truth table.
+                        They are especially used to determine the truth values of compound propositions (propositions
+                        constructed from simpler propositions)
+
+                    <h3>Simple Truth Table</h3>
+                    <p class=>
+                        The most basic truth table is when there is only one propositional
+                        variable with its possible truth values (T or F)
+                    <!--create tables for truth values-->
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+
+                            </tr>
+
+                        </tbody>
+                    </table>
+                    </p>
+
+
+                    <h2>Negation Truth Table</h2>
+                    <p>
+                        The negation of a proposition p is denoted by ¬p and has this truth table
+                        <strong>For instance</strong>: If p denotes “The earth is round.”, then ¬p denotes
+                        “It is not the case that the earth is round,”
+                        or more simply “The earth is not round
+                    </p>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>¬p</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+                                <td>F</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>T</td>
+
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+
+
+                    <h2>Conjunction(AND)</h2>
+
+                    <P>The conjunction of propositions p and q denoted by p ∧ q
+                        is true when both p and q are true, and false otherwise.
+                        Has this truth table:
+                    </P>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>p∧q</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>F</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>F</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>F</td>
+
+                            </tr>
+
+
+                        </tbody>
+                    </table>
+
+
+                    <p>
+                        The four rows correspond to the pairs of truth values TT, TF, FT and FF
+                        Example: If p denotes “I am at home.” and q denotes “It is raining.”
+                        then p ∧q denotes “I am at home and it is raining.”
+                    </p>
+
+                    <h2>Disjunction(OR)</h2>
+                    <p>
+                        The disjunction of propositions p and q denoted by p ∨q is another proposition (p∨q)
+                        that is true when either p or q (or both) are true, and false otherwise.
+                        Has this truth table:
+                    </p>
+
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>p∨q</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>F</td>
+
+                            </tr>
+
+
+                        </tbody>
+                    </table>
+
+
+                    <p>
+                        <strong>Example: </strong> If p denotes “I am at home.” and q denotes “It is raining.”
+                        then p ∨q denotes “I am at home or it is raining.”
+                    </p>
+
+                    <h2>Exclusive(XOR)</h2>
+                    <p>
+                        The exclusive-or of two propositions p, q, is another proposition (p⊕q) that is true when
+                        either p or q but not both are true, and false otherwise.
+                    </p>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>p⊕q</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>F</td>
+
+                            </tr>
+                            <tr>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>F</td>
+
+                            </tr>
+
+
+                        </tbody>
+                    </table>
+
+
+                    <h2> Connective Or </h2>
+                    <p>
+                        In English “or” has two distinct meanings.
+
+                        <strong class="highlight">“Inclusive Or”</strong> - In the sentence “Students who have taken
+                        CS202 or Math120 may take this class,”
+                        we assume that students need to have taken one of the prerequisites but may have taken both.
+                        This is the meaning of disjunction. For p ∨q to be true,
+                        either one or both of p and q must be true.
+
+                        <strong class="highlight">“Exclusive Or”</strong> - When reading the sentence “Soup or salad
+                        comes with this entrée,” we do not expect to be able to get both soup and salad.
+                        This is the meaning of Exclusive Or (Xor). In p ⊕ q , one of p and q must be true, but not both.
+
+                    </p>
+                    </p>
+                </div>
+                <a href="https://bookingsite-28132.web.app/" class="quiz-button">Need A Tutor? Book One</a>
+
+                <a href="quiz111.html" class="quiz-button">Acess your Understanding</a>
+            </div>
+            <div class="module" id="module2">
+                <h1>Module 2: Implications</h1>
+                <div class="container">
+                    <h2>Implication</h2>
+                    <p>
+                        If p and q are propositions, then p →q is a conditional statement or implication which is read
+                        as “if p,
+                        then q ” that is false when p is true and q is false, and true otherwise and has this truth
+                        table:
+
+                    </p>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>p→q</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>F</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>T</td>
+
+                            </tr>
+
+
+                        </tbody>
+                    </table>
+
+
+                    <p>
+                        <strong>Example :</strong> If p denotes “I am at home.” and q denotes “It is raining.”
+                        then p →q denotes “If I am at home then it is raining.”
+                        In p →q , p is the hypothesis (antecedent or premise) and q is the conclusion (or consequence).
+
+                    </p>
+
+                    <h2>Implication Contrapositive</h2>
+                    <p>In p →q there does not need to be any connection between the antecedent or the consequent.
+                        The “meaning” of p →q depends only on the truth values of p and q.
+                        These implications are perfectly fine but would not be used in ordinary English.
+                        For instance: “If horses have wings, then elephants can dance” is <strong>true!!</strong>.
+
+                        One way to view the logical conditional is to think of an obligation or contract.
+                        “If I am elected, then I will lower taxes.”
+                        “If you get 100% on the final, then you will get an A.”
+                        If the politician is elected and does not lower taxes, then the
+                        voters can say that he or she has broken the campaign pledge.
+                        Something similar holds for the professor. This
+                        corresponds to the case where p is true and q is false.
+                    </p>
+
+                    <h2>Different Ways of Expressing Implication (<strong> P→Q</strong>)</h2>
+
+                    <ul>
+                        <li>if p, then q</li>
+                        <li>if p, q</li>
+                        <li>q unless ¬p</li>
+                        <li>p implies q</li>
+                        <li>p only if q</li>
+                        <li>q when p</li>
+                        <li>q if p</li>
+                        <li>q whenever p</li>
+                        <li>p is sufficient for q</li>
+                        <li>q follows from p</li>
+                        <li>is necessary for p</li>
+                        <li>a necessary condition for p is q</li>
+                        <li>a sufficient condition for q is p</li>
+
+
+                    </ul>
+
+                    <h2>Convers, Contrapositive, and Inverse</h2>
+                    <p>
+                        From p →q we can form new conditional statements.
+                        q →p is the <strong>converse</strong> of p →q
+                        ¬q → ¬ p is the <strong>contrapositive</strong> of p →q
+                        ¬ p → ¬ q is the <strong>inverse</strong> of p →q
+                        <strong>Example</strong> Find the converse, inverse, and contrapositive of “I go to the beach
+                        whenever it is a sunny summer day.”
+                    </p>
+                    <p>
+                    <p>
+                        <strong>Solution</strong>
+                    </p>
+
+                    <p>
+                        <strong>Converse (q →p):</strong>
+                        “It is a sunny summer day whenever I go to the beach”
+                        OR
+                        “If I go to the beach then it is a sunny summer day”
+                    </p>
+                    <p>
+                        <strong>Inverse (¬p → ¬ q):</strong> “I do not go to the beach whenever it is not a
+                        sunny summer day.”
+
+                    </p>
+
+                    <p>
+                        <strong>Contrapositive (¬q → ¬ p) :</strong> “It is not a sunny summer day whenever I don’t go
+                        to the beach”
+
+                    </p>
+
+
+                    </p>
+
+                    <h2>Biconditional</h2>
+                    <p>
+                    <ul>
+                        <li>
+                            If p and q are propositions, then we can form the biconditional proposition p q ,
+                            read as “p if and only if q .” It is true when both p and q are true or both are false,
+                            and false otherwise.
+
+                        </li>
+
+                        <li>
+                            The biconditional p q denotes the proposition with this truth table:
+                        </li>
+                        <table class="truth-table">
+                            <thead>
+                                <tr>
+                                    <th>p</th>
+                                    <th>q</th>
+                                    <th>p→q</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>T</td>
+
+                                </tr>
+                                <tr>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>F</td>
+
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>T</td>
+
+                                </tr>
+
+
+                            </tbody>
+                        </table>
+
+
+
+                        <li>
+                            If p denotes “I am at home.” and q denotes “It is raining.”
+                            then p q denotes “I am at home if and only if it is raining.”
+
+                        </li>
+                    </ul>
+
+
+                    </p>
+
+                    <h2>
+                        Expressing Biconditional
+                    </h2>
+                    <p>
+                        Some alternative ways “p if and only if q” is expressed in English:
+
+                    <ul>
+                        <li>p <strong> is necessary and sufficient for</strong> q </li>
+                        <li><strong>if</strong> p <strong>then</strong> q , <strong>conversely</strong> </li>
+                        <li>p <strong>iff</strong> q</li>
+
+                    </ul>
+
+                    </p>
+
+                    <h2>
+                        Truth Tables for Compound Propositions</h2>
+                    <p>
+                        Construction of a truth table:
+                    </p>
+                    <p> Rows</p>
+                    <p>
+                        Need a row for every possible combination of values for the atomic propositions.
+                    </p>
+                    <p>Columns</p>
+                    <p>
+                    <ul>
+                        <li>Need a column for the compound proposition (usually at far right)</li>
+                        <li>Need a column for the truth value of each expression that occurs in the compound proposition
+                            as it is built up.</li>
+                        <li>This includes the atomic propositions</li>
+
+                    </ul>
+
+                    </p>
+                    <h2>Examples of Truth Table </h2>
+                    <ul class="example">
+                        <li>
+                            <p>
+                                Construct a truth table for (p ∨￢q) → (p ∧ q).
+                            </p>
+                            <p>
+                            <table class="truth-table">
+                                <thead>
+                                    <tr>
+                                        <th>p</th>
+                                        <th>q</th>
+                                        <th>￢q</th>
+                                        <th>p∨￢q</th>
+                                        <th>p∧q</th>
+                                        <th>(pv-q)→(p∧q)</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>T</td>
+                                        <td>T</td>
+                                        <td>F</td>
+                                        <td>T</td>
+                                        <td>T</td>
+                                        <td>T</td>
+
+                                    </tr>
+                                    <tr>
+                                        <td>T</td>
+                                        <td>F</td>
+                                        <td>T</td>
+                                        <td>T</td>
+                                        <td>F</td>
+                                        <td>F</td>
+
+                                    </tr>
+                                    <tr>
+                                        <td>F</td>
+                                        <td>T</td>
+                                        <td>F</td>
+                                        <td>F</td>
+                                        <td>F</td>
+                                        <td>T</td>
+
+                                    </tr>
+                                    <tr>
+                                        <td>F</td>
+                                        <td>F</td>
+                                        <td>T</td>
+                                        <td>T</td>
+                                        <td>F</td>
+                                        <td>F</td>
+
+                                    </tr>
+
+
+                                </tbody>
+                            </table>
+
+
+
+                        </li>
+                        <p>
+                            <li>Construct a truth table for p ∨ q → ￢r</li>
+                        </p>
+                        <table class="truth-table">
+                            <thead>
+                                <tr>
+                                    <th>p</th>
+                                    <th>q</th>
+                                    <th>r</th>
+                                    <th>￢r</th>
+                                    <th>p∨q</th>
+                                    <th>(pvq)→￢r</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+
+                                </tr>
+                                <tr>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>T</td>
+
+                                </tr>
+                                <tr>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+
+                                </tr>
+                                <tr>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>T</td>
+
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>T</td>
+                                    <td>T</td>
+
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>T</td>
+
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>T</td>
+                                    <td>F</td>
+                                    <td>T</td>
+
+                                </tr>
+
+
+                            </tbody>
+                        </table>
+
+
+                    </ul>
+
+                    </p>
+                    <h2>Equivalent Propositions</h2>
+                    <p>
+                        Two propositions are <strong>euuivalent</strong> if they always have the same truth value.</p>
+                    <p><strong>Example :</strong>
+                        Show using a truth table that the conditional (p→q ) is equivalent to the contrapositive (¬q → ¬
+                        p)
+                    </p>
+                    <p>Solution</p>
+                    <p>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>￢P</th>
+                                <th>￢q</th>
+                                <th>p→q</th>
+
+                                <th>￢q→￢P</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>F</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+
+
+                        </tbody>
+                    </table>
+
+
+                    </p>
+
+                    <h2>Using Truth Table to Show Non-negativity</h2>
+                    <p><strong>Example:</strong>
+                        Show using truth tables that neither the converse (q→p)
+                        nor inverse (¬ p →¬ q) of an implication are not equivalent to the implication (p →q)
+                    </p>
+                    <p><strong> Solution:</strong></p>
+                    <p>
+
+                   
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>￢P</th>
+                                <th>￢q</th>
+                                <th>p→q</th>
+                                <th>￢p→￢q</th>
+                                <th>q→p</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+                            <tr>
+                                <td>T</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>T</td>
+                                <td><span class="highlight">F</span></td>
+                                <td><span class="highlight">T</span></td>
+                                <td><span class="highlight">T</span></td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>F</td>
+                                <td><span class="highlight">T</span></td>
+                                <td><span class="highlight">F</span></td>
+                                <td><span class="highlight">F</span></td>
+
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+                                <td>T</td>
+
+                            </tr>
+
+
+                        </tbody>
+                    </table>
+
+                    </p>
+                    <p><strong>Note:</strong></p>
+                    <p>The number of rows in a truth table is determined by thet number of propositional variables
+                        n, denoted by 2<sup>n</sup>.
+                    <p>This mean that with n propositional variables,
+                        we can Construct 2<sup>n</sup> distinct (i.e, not equivalent) Propositions
+                    </p>
+                    </p>
+                    <h1>Precedence of Logical Operators</h1>
+                    <p><strong>Order of Operations</strong></p>
+                    <p>
+                        <table class="truth-table">
+                            <thead>
+                                <tr>
+                                    <th>Operator</th>
+                                    <th>Precedence</th>  
+                                </tr>
+                            <tbody>
+                                <tr>
+                                    <td>¬</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>∧</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td>∨</td>
+                                    <td>3</td>
+                                    
+                                </tr>
+                                <tr>
+                                    <td>→</td>
+                                    <td>4</td>
+   
+                                </tr>
+                                <tr>
+                                    <td>↔</td>
+                                    <td>5</td>    
+                                </tr>
+                                
+                                
+                            </tbody>
+                        </thead>   
+                     </table>       
+                </p>
+                    <p>p∨q → ¬r is equivalent to (p ∨q) → ¬r
+                        If the intended meaning is p ∨(q → ¬r )
+                        then parentheses must be used.</p>
+
+
+                    <h1>Logical and Bit Operations</h1>
+                    <p>
+
+                        In computers, T and F are represented as 1 and 0 (bits) respectively.
+                        A bit string is a sequence of bits (0’s and 1’s).
+                        A binary number is a number in base 2, whose digits are 0 and 1. In binary, the number
+                        10101011 is the number:
+                        1x27 + 0x26 + 1x25 + 0x24 + 1x23 + 0x22 + 1x21 + 1x20 = 128+32+8+2+1 = 171
+                    <p>
+
+                        <p>
+                            <table class = "truth-table">
+                                <thead>
+                                        <tr>
+                                            <th>Truth Value</th>
+                                            <th>Bit</th>
+                                            </tr>
+                                            <tbody>
+                                                <tr>
+                                                    <td>T</td>
+                                                    <td>1</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>F</td>
+                                                    <td>0</td>
+                                                </tr>
+                                            
+                                            </tbody>        
+                                </thead>
+                            </table>
+                        </p>
+                
+                    
+
+                    <p>
+                        <a href="translator.html" class="quiz-button">Play with Conditional propositions Translation:</a>
+                    </p>
+
+
+                </div>
+
+                
+                <a href="https://bookingsite-28132.web.app/" class="quiz-button">Need A Tutor? Book One</a>
+                <a href="quiz222.html" class="quiz-button">Access your understanding</a>
+            </div>
+
+
+        </div>
+
+
+
+        <!--setup  an environment to access firebase -->
+        <script type="module">
+            import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+            import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+            import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+            const firebaseConfig = {
+                apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+                authDomain: "thiscreators.firebaseapp.com",
+                projectId: "thiscreators",
+                storageBucket: "thiscreators.firebasestorage.app",
+                messagingSenderId: "1070013773991",
+                appId: "1:1070013773991:web:0d17af4e19436d31370382",
+                measurementId: "G-203D81E0DN"
+            };
+
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const database = getDatabase(app);
+
+            let currentUser = null;
+
+            //If user not logged in, direct them to login
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    checkProgress();
+                } else {
+                    window.location.href = "index.html"; // Redirect if not authenticated
+                }
+            });
+
+            //Function to track progress to update the modules
+            function checkProgress() {
+                const quiz1Ref = ref(database, `users/${currentUser.uid}/quizzes/propositional_logic/quiz1`);
+                const quiz2Ref = ref(database, `users/${currentUser.uid}/quizzes/propostional_logic/quiz2`);
+
+                onValue(quiz1Ref, (snapshot) => {
+                    const quiz1Data = snapshot.val();
+
+                    // Update status for Module 1
+                    if (quiz1Data && quiz1Data.score >= 7) {
+                        document.getElementById('module1-status').style.display = 'inline';
+                        document.getElementById('module2-link').disabled = false;
+                    }
+                });
+
+                onValue(quiz2Ref, (snapshot) => {
+                    const quiz2Data = snapshot.val();
+
+                    // Update status for Module 2
+                    if (quiz2Data && quiz2Data.score >= 7) {
+                        document.getElementById('module2-status').style.display = 'inline';
+
+                    }
+                });
+            }
+
+            function showModule(moduleId) {
+                // Hide all modules
+                document.querySelectorAll('.module').forEach(module => {
+                    module.classList.remove('active');
+                });
+                // Show the selected module
+                document.getElementById(`module${moduleId}`).classList.add('active');
+            }
+
+            // Sidebar navigation
+            document.getElementById('module1-link').addEventListener('click', () => showModule(1));
+            document.getElementById('module2-link').addEventListener('click', () => showModule(2));
+
+            // Default to Module 1
+            showModule(1);
+        </script>
+</body>
+
+</html>

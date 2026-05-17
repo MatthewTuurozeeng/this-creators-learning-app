@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up</title>
+    <style>
+        /*Styling for the login and signup form */
+        body, html {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+        }
+        
+        .auth-container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        h2 {
+            color: #007acc;
+            margin-bottom: 20px;
+        }
+
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007acc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #005b9a;
+        }
+
+        .toggle-button {
+            background: none;
+            border: none;
+            color: #007acc;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            text-decoration: underline;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <!--HTML code for sign in/sign up page-->
+    <div class="auth-container">
+        <h2 id="form-title">Login</h2>
+        
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <input type="password" id="password" placeholder="Enter your password" required>
+        
+        <button id="auth-button">Login</button>
+        
+        <div id="message" class="message"></div>
+        
+        <button class="toggle-button" id="toggle-button">Don't have an account? Sign Up</button>
+    </div>
+
+    <!-- Firebase Credentials for this project.
+      -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+        import { getDatabase, ref, set } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+            authDomain: "thiscreators.firebaseapp.com",
+            projectId: "thiscreators",
+            storageBucket: "thiscreators.firebasestorage.app",
+            messagingSenderId: "1070013773991",
+            appId: "1:1070013773991:web:0d17af4e19436d31370382",
+            measurementId: "G-203D81E0DN"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+
+        //Automatically set the screen for login
+        let isLoginMode = true;
+
+        // Function to toggle between Login and Sign Up
+        function toggleForm() {
+            isLoginMode = !isLoginMode;//Toggle when this button is pressed
+            document.getElementById('form-title').textContent = isLoginMode ? 'Login' : 'Sign Up';
+            document.getElementById('auth-button').textContent = isLoginMode ? 'Login' : 'Sign Up';
+            document.querySelector('.toggle-button').textContent = isLoginMode
+                ? "Don't have an account? Sign Up"
+                : "Already have an account? Login";
+            document.getElementById('message').textContent = ''; // Clear any messages
+        }
+
+        // Function to handle authentication
+        function authenticate() {
+            //Get the email and password from the user
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const messageElement = document.getElementById('message');
+
+            // Clear previous message
+            messageElement.textContent = '';
+
+            if (isLoginMode) {
+                // Login existing user
+                signInWithEmailAndPassword(auth, email, password)
+                    .then((userCredential) => {
+                        messageElement.textContent = 'Login successful!';
+                        messageElement.classList.add('success');
+                        messageElement.classList.remove('error');
+                        // Redirect to home
+                        window.location.href = "home.html";
+                    })
+                    //Error handling
+                    .catch((error) => {
+                        let errorMessage = handleFirebaseError(error);
+                        messageElement.textContent = errorMessage;
+                        messageElement.classList.add('error');
+                        messageElement.classList.remove('success');
+                    });
+            } else {
+                // Sign up new user
+                createUserWithEmailAndPassword(auth, email, password)
+                    .then((userCredential) => {
+                        const user = userCredential.user;  // Firebase user object
+                        //Database path to store data
+                        const userRef = ref(database, 'users/' + user.uid); 
+
+                        // Data to store 
+                        set(userRef, {
+                            email: user.email,
+                            firstName: user.email.split('@')[0].split('.')[0],  // Extract first name
+                            quizzes: {
+                                booleans: {
+                                    quiz1: { score: 0, total: 10, completed: false },
+                                    quiz2: { score: 0, total: 10, completed: false },
+                                    quiz3: { score: 0, total: 10, completed: false }
+                                },
+                                propositional_logic: {
+                                    quiz1: { score: 0, total: 10, completed: false },
+                                    quiz2: { score: 0, total: 10, completed: false }
+                                },
+                                set_theory: {
+                                    quiz1: { score: 0, total: 10, completed: false },
+                                    quiz2: { score: 0, total: 10, completed: false }
+                                }
+                            }
+                        })
+                        .then(() => {
+                            //If user is successful in signing up, direct them to home
+                            window.location.href = "home.html";  
+                        })
+                        .catch((error) => {
+                            // Handle error writing data
+                            console.error('Error creating user data:', error);
+                        });
+                    })
+                    .catch((error) => {
+                        let errorMessage = handleFirebaseError(error);
+                        messageElement.textContent = errorMessage;
+                        messageElement.classList.add('error');
+                        messageElement.classList.remove('success');
+                    });
+            }
+        }
+
+        // Function to handle Firebase errors and return custom messages
+        function handleFirebaseError(error) {
+            let errorMessage = 'An error occurred. Please try again.';
+            switch (error.code) {
+                case 'auth/email-already-in-use':
+                    errorMessage = 'This email address is already registered. Please use a different one.';
+                    break;
+                case 'auth/invalid-login-credentials':
+                    errorMessage = 'Please enter a valid password and email';
+                    break;
+                case 'auth/internal-error':
+                    errorMessage = 'Enter both email and password';
+                    break;
+                case 'auth/wrong-password':
+                    errorMessage = 'Incorrect password. Please try again.';
+                    break;
+                case 'auth/weak-password':
+                    errorMessage = 'Password should be at least 6 characters long.';
+                    break;
+                case 'auth/network-request-failed':
+                    errorMessage = 'Network error. Please check your internet connection.';
+                    break;
+                default:
+                    errorMessage = error.message; 
+                    break;
+            }
+            return errorMessage;
+        }
+
+        // Event listeners for the form actions
+        document.getElementById('auth-button').addEventListener('click', authenticate);
+        document.getElementById('toggle-button').addEventListener('click', toggleForm);
+    </script>
+</body>
+</html>

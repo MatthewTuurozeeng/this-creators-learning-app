@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Discrete Structures and Theory</title>
+    <style>
+        /*General styling*/
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+        }
+
+        /* Container for content */
+        .container {
+            max-width: 960px;
+            margin: 30px auto;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: scaleUp 0.5s ease-in-out;
+        }
+
+        /* Header styles */
+        header {
+            background-color: #007acc;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Navigation styles */
+        nav {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            padding: 40px;
+        }
+
+        nav a {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #132735;
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            border-radius: 5px;
+            transition: transform 0.3s ease-out, background-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hover effect and text styling */
+        nav a:hover {
+            transform: translateY(-5px);
+            background-color: #171818;
+        }
+
+        /* Title inside the card */
+        nav a span {
+            position: relative;
+            font-size: 1.2em;
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #007acc;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Animation for the container */
+        @keyframes scaleUp {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Media query for mobile devices */
+        @media (max-width: 600px) {
+            nav {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+            authDomain: "thiscreators.firebaseapp.com",
+            projectId: "thiscreators",
+            storageBucket: "thiscreators.firebasestorage.app",
+            messagingSenderId: "1070013773991",
+            appId: "1:1070013773991:web:0d17af4e19436d31370382",
+            measurementId: "G-203D81E0DN"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Function to capitalize the first letter of a name
+        function toTitleCase(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        // Wait for the authentication state to change (i.e., when the user is logged in)
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // Extract the first name from the email (before the '@')
+                const firstName = user.email.split('@')[0].split('.')[0];
+
+                // Capitalize the first name
+                const formattedName = toTitleCase(firstName);
+
+                // Display a personalized welcome message
+                document.getElementById('welcome-message').textContent = `Welcome, ${formattedName}!`;
+            } else {
+                // If no user is logged in, redirect to login page
+                window.location.href = "index.html";
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1 id="welcome-message">Welcome to Learning Discrete Structures and Theory</h1>
+            <p>Explore the foundational concepts of discrete mathematics and their applications!</p>
+        </header>
+        <nav>
+            <a href="prologic.html" data-title="Propositional Logic"><span>Propositional Logic</span></a>
+            <a href="set-theory.html" data-title="Set Theory"><span>Set Theory</span></a>
+            <a href="boolean.html" data-title="Booleans and Applications"><span>Booleans and Applications</span></a>
+            <a href="performance.html" data-title="Grades Summary"><span>Check Current Grades</span></a>
+        </nav>
+    </div>
+</body>
+
+</html>

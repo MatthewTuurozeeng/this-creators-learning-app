@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boolean Circuit Simulator</title>
+    <style>
+        /* General styling */
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #e0f7fa;
+    margin: 0;
+}
+
+/* Container styling */
+.circuit-container {
+    width: 80%;
+    max-width: 900px;
+    padding: 20px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+}
+
+.circuit-container h1 {
+    text-align: center;
+    color: #00796b;
+    margin-bottom: 20px;
+}
+
+/* Gate section styling */
+.gate-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 10px;
+}
+
+/* Individual gate styling */
+.gate {
+    background-color: #e3f2fd;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.gate h3 {
+    margin-bottom: 15px;
+    color: #0288d1;
+}
+
+/* Button styling for inputs */
+.input-btn {
+    width: 50px;
+    height: 50px;
+    margin: 0 8px;
+    border-radius: 50%;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.off { background-color: #9e9e9e; }
+.on { background-color: #43a047; }
+
+/* Output display styling */
+.output {
+    margin-top: 15px;
+    font-size: 20px;
+    padding: 10px;
+    background-color: #0288d1;
+    color: white;
+    border-radius: 5px;
+}
+
+/* Media query for mobile devices */
+@media (max-width: 600px) {
+    .gate-section {
+        grid-template-columns: 1fr; /* Single column */
+        gap: 20px; /* Adjust gap for mobile */
+        padding: 10px; /* Adjust padding for mobile */
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="circuit-container">
+        <h1>Boolean Circuit Simulator</h1>
+        <div class="gate-section">
+            <!-- AND Gate -->
+            <div class="gate">
+                <h3>AND Gate</h3>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <div class="output">Output: <span id="and-output">0</span></div>
+            </div>
+
+            <!-- OR Gate -->
+            <div class="gate">
+                <h3>OR Gate</h3>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <div class="output">Output: <span id="or-output">0</span></div>
+            </div>
+
+            <!-- NOT Gate -->
+            <div class="gate">
+                <h3>NOT Gate</h3>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <div class="output">Output: <span id="not-output">1</span></div>
+            </div>
+
+            <!-- NAND Gate -->
+            <div class="gate">
+                <h3>NAND Gate</h3>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <div class="output">Output: <span id="nand-output">1</span></div>
+            </div>
+
+            <!-- NOR Gate -->
+            <div class="gate">
+                <h3>NOR Gate</h3>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <div class="output">Output: <span id="nor-output">1</span></div>
+            </div>
+
+            <!-- XOR Gate -->
+            <div class="gate">
+                <h3>XOR Gate</h3>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <div class="output">Output: <span id="xor-output">0</span></div>
+            </div>
+
+            <!-- XNOR Gate -->
+            <div class="gate">
+                <h3>XNOR Gate</h3>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <button class="input-btn off" onclick="toggleInput(this)">0</button>
+                <div class="output">Output: <span id="xnor-output">1</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle input button state and update display
+        function toggleInput(button) {
+            // Toggle state between "on" (1) and "off" (0)
+            button.classList.toggle("on");
+            button.classList.toggle("off");
+
+            // Update button text to reflect current state
+            button.innerText = button.classList.contains("on") ? "1" : "0";
+
+            // Update gate outputs
+            updateOutputs();
+        }
+
+        function updateOutputs() {
+            // AND Gate
+            const andInputs = document.querySelectorAll(".gate:nth-of-type(1) .input-btn");
+            const andOutput = document.getElementById("and-output");
+            const andResult = Array.from(andInputs).every(btn => btn.innerText === "1") ? "1" : "0";
+            andOutput.innerText = andResult;
+
+            // OR Gate
+            const orInputs = document.querySelectorAll(".gate:nth-of-type(2) .input-btn");
+            const orOutput = document.getElementById("or-output");
+            const orResult = Array.from(orInputs).some(btn => btn.innerText === "1") ? "1" : "0";
+            orOutput.innerText = orResult;
+
+            // NOT Gate
+            const notInput = document.querySelector(".gate:nth-of-type(3) .input-btn");
+            const notOutput = document.getElementById("not-output");
+            notOutput.innerText = notInput.innerText === "1" ? "0" : "1";
+
+            // NAND Gate
+            const nandInputs = document.querySelectorAll(".gate:nth-of-type(4) .input-btn");
+            const nandOutput = document.getElementById("nand-output");
+            const nandResult = Array.from(nandInputs).every(btn => btn.innerText === "1") ? "0" : "1";
+            nandOutput.innerText = nandResult;
+
+            // NOR Gate
+            const norInputs = document.querySelectorAll(".gate:nth-of-type(5) .input-btn");
+            const norOutput = document.getElementById("nor-output");
+            const norResult = Array.from(norInputs).some(btn => btn.innerText === "1") ? "0" : "1";
+            norOutput.innerText = norResult;
+
+            // XOR Gate
+            const xorInputs = document.querySelectorAll(".gate:nth-of-type(6) .input-btn");
+            const xorOutput = document.getElementById("xor-output");
+            const xorResult = xorInputs[0].innerText !== xorInputs[1].innerText ? "1" : "0";
+            xorOutput.innerText = xorResult;
+
+            // XNOR Gate
+            const xnorInputs = document.querySelectorAll(".gate:nth-of-type(7) .input-btn");
+            const xnorOutput = document.getElementById("xnor-output");
+            const xnorResult = xnorInputs[0].innerText === xnorInputs[1].innerText ? "1" : "0";
+            xnorOutput.innerText = xnorResult;
+        }
+    </script>
+</body>
+</html>

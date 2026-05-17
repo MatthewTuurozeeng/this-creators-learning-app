@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boolean Functions Quiz</title>
+    <style>
+        body, html { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
+        .container { width: 80%; max-width: 800px; margin: 40px auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .question { margin: 20px 0; }
+        .answers label { display: block; padding: 8px; margin: 5px 0; background-color: #f8f8f8; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+        .answers input[type="radio"] { margin-right: 10px; }
+        button { padding: 10px 15px; background-color: #5cb85c; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        .explanation { margin-top: 10px; padding: 10px; background-color: #f0f0f0; border-left: 5px solid #ccc; display: none; }
+        .correct { border-left-color: #5cb85c; }
+        .incorrect { border-left-color: #d9534f; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Boolean Functions Quiz</h1>
+        <div id="quizContainer"></div>
+        <div id="result" style="display: none;"></div>
+        <div id="return" style="display: non;" class="quiz-button"><a href='boolean.html' id="returnLink" style="display: none;" class="quiz-button">Return to Modules</a></div>
+    </div>
+
+    <!-- Firebase JS SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+        import { getDatabase, ref, update, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+            authDomain: "thiscreators.firebaseapp.com",
+            projectId: "thiscreators",
+            storageBucket: "thiscreators.firebasestorage.app",
+            messagingSenderId: "1070013773991",
+            appId: "1:1070013773991:web:0d17af4e19436d31370382",
+            measurementId: "G-203D81E0DN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+
+        let currentUser = null;
+        let attemptCount = 0;
+        let lastScore =0;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+
+                // Fetch current attempts from the database
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz1`);
+                onValue(userRef, snapshot => {
+                    const quizData = snapshot.val();
+                    attemptCount = quizData && quizData.attempts ? quizData.attempts : 0;
+                    lastScore = quizData && quizData.score?quizData.score:0;
+                    loadQuestion(currentQuestionIndex); // Start loading the quiz
+                });
+            } else {
+                window.location.href = "index.html"; // Redirect to login if no user
+            }
+        });
+
+const quizData = [
+  {
+    question: "What is a Boolean function?",
+    answers: [
+      "A function that assigns values from {0,1} to a continuous set",
+      "A function that assigns values from {0,1} to a discrete set",
+      "A function that assigns binary outputs to non-binary inputs",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "A Boolean function maps inputs and outputs from the set {0,1}, typically used in digital logic and circuit design.",
+  },
+  {
+    question: "Which of the following represents a complement in Boolean algebra?",
+    answers: ["1 + 0", "1 . 0", "1̅ (not 1)"],
+    correctAnswer: 2,
+    explanation:
+      "The complement operation in Boolean algebra is represented as 1̅ (or NOT 1), which flips the value.",
+  },
+  {
+    question: "How is the value of F(x, y, z) = xy + z determined?",
+    answers: [
+      "By combining inputs using logical AND and OR operators",
+      "By taking the product of all inputs",
+      "By adding inputs and outputs directly",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The value of F(x, y, z) = xy + z is calculated by taking the product of x and y, and combining it with z using logical OR.",
+  },
+  {
+    question: "What does the Boolean expression x(y + z) represent?",
+    answers: [
+      "x AND (y OR z)",
+      "x OR (y AND z)",
+      "(x OR y) AND z",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The expression x(y + z) represents x AND (y OR z) based on the precedence of operations in Boolean algebra.",
+  },
+  {
+    question: "What is the output of 1 . 0 + 1 in Boolean algebra?",
+    answers: ["1", "0", "Undefined"],
+    correctAnswer: 0,
+    explanation:
+      "1 . 0 is 0, and 0 + 1 is 1. Therefore, the output of 1 . 0 + 1 is 1.",
+  },
+  {
+    question: "What is the degree of the Boolean function F(x, y, z)?",
+    answers: ["1", "2", "3"],
+    correctAnswer: 2,
+    explanation:
+      "The degree of a Boolean function is determined by the number of variables. F(x, y, z) has 3 variables, so its degree is 3.",
+  },
+  {
+    question: "Which of the following is an identity in Boolean algebra?",
+    answers: [
+      "x + x̅ = 0",
+      "x + 0 = x",
+      "x . 1 = 0",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The identity x + 0 = x represents the identity law in Boolean algebra, where adding 0 to a variable does not change its value.",
+  },
+  {
+    question:
+      "Which truth table row makes F(x, y, z) = xy + z false?",
+    answers: [
+      "x = 1, y = 1, z = 0",
+      "x = 0, y = 0, z = 0",
+      "x = 1, y = 0, z = 1",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "F(x, y, z) = xy + z is false when both xy and z are 0, which occurs in the row x = 0, y = 0, z = 0.",
+  },
+  {
+    question: "How can two Boolean expressions be equivalent?",
+    answers: [
+      "If they have the same number of variables",
+      "If their truth tables match for all possible inputs",
+      "If they use the same operators",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "Two Boolean expressions are equivalent if their truth tables are identical for all possible input combinations.",
+  },
+  {
+    question:
+      "What is the value of F(x, y, z) = xy + z when x = 1, y = 0, z = 0?",
+    answers: ["1", "0", "Undefined"],
+    correctAnswer: 1,
+    explanation:
+      "Substituting the values, F(1, 0, 0) = (1 AND 0) OR 0 = 0 OR 0 = 0.",
+  },
+];
+
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        //Function to load a single question
+        //And display it  on a card
+        function loadQuestion(index) {
+            const data = quizData[index];
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.innerHTML = `
+                <div class="question">${data.question}</div>
+                <div class="answers">
+                    ${data.answers.map((answer, idx) =>
+                        `<label><input type="radio" name="q${index}" value="${idx}">${answer}</label>`
+                    ).join('')}
+                </div>
+                <button id="submitButton">Done</button>
+                <div class="explanation"></div>
+            `;
+            document.getElementById('submitButton').addEventListener('click', submitAnswer);
+        }
+        //Function to handle submission of an answer
+        function submitAnswer() {
+            const data = quizData[currentQuestionIndex];
+            const radios = document.querySelectorAll(`input[name="q${currentQuestionIndex}"]`);
+            const explanationDiv = document.querySelector('.explanation');
+            let answered = false;//Set answered to false at the begining until the person answers
+
+            radios.forEach((radio, index) => {
+                if (radio.checked) {
+                    answered = true;//Update to answered
+                    let explText = data.explanation;
+                    //Display message after they have answered
+                    //If answered wrongly, use a red color and if correct,
+                    //Use a green color
+                    if (parseInt(radio.value) === data.correctAnswer) {
+                        score++;
+                        explanationDiv.className = 'explanation correct';
+                    } else {
+                        explanationDiv.className = 'explanation incorrect';
+                    }
+                    //Explain the reason for the answer regardless of 
+                    //If they got it or not. This is necessary because people may guess
+                    //And we still want to educate even when they guess
+                    explanationDiv.innerHTML = explText;
+                    explanationDiv.style.display = 'block';
+                    document.querySelector('button').disabled = true;
+
+                    //Wait for 3 seconds and move to the next question to allow them to read
+                    setTimeout(() => {
+                        if (currentQuestionIndex + 1 < quizData.length) {
+                            currentQuestionIndex++;
+                            loadQuestion(currentQuestionIndex);
+                        } else {
+                            showFinalScore();
+                        }
+                    }, 3000);
+                }
+            });
+
+            if (!answered) alert('Please select an answer.');//Alert the person if they have not answered and attempt to submit
+        }
+
+        //Function to display the final score of the person
+        //At the end of the quiz. Give them the option to go back to continue with
+        //The modules
+        function showFinalScore() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('result').textContent = `Quiz Completed! Your score: ${score}/${quizData.length}`;
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('returnLink').style.display='block';
+            document.getElementById('return').style.display='block';
+
+            
+            //If it is still the same person logged in, fetch the attempt count
+            //From the database and increment it
+            if (currentUser) {
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz1`);
+                attemptCount++; // Increment attempt count
+                update(userRef, {
+                    score: score >lastScore?score:lastScore,
+                    total: quizData.length,
+                    attempts: attemptCount,
+                    completed: true
+                })
+                .then(() => console.log("Quiz score and attempts updated successfully."))
+                .catch(error => console.error("Error updating score:", error));
+            }
+        }
+        //When they refresh the page, load the questions again
+        window.onload = () => loadQuestion(currentQuestionIndex);
+    </script>
+</body>
+</html>

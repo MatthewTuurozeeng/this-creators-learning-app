@@ -1,0 +1,243 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conditional Statement Translator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h2 {
+            color: #333;
+        }
+        input {
+            width: 80%;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        pre {
+            margin-top: 20px;
+            background: #f9f9f9;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <h2>Translate Conditional Statement and Build Proposition </h2>
+        <p>Enter a conditional statement in the form: <strong>If [condition], then [result].</strong></p>
+        <input type="text" id="userInput" placeholder="e.g., If it rains, then I will stay home.">
+        <button onclick="handleInput()">Translate</button>
+        <pre id="output"></pre>
+    </div>
+
+    <script>
+        // Function to translate "if-then" statements into various equivalent forms
+        function translateIfThen(input) {
+            // Extract the "if p, then q" format using a regular expression
+            const match = input.match(/if (.+), then (.+)/i);
+            if (!match) {
+                return "Invalid input. Please use the format: 'If [condition], then [result]'.";
+            }
+
+            const p = match[1].trim(); // Extract the condition (p)
+            const q = match[2].trim(); // Extract the result (q)
+
+            // Different ways to express p → q
+            const expressions = [
+                `If ${p}, then ${q}.`,
+                `If ${p}, ${q}.`,
+                `${q} unless not ${p}.`,
+                `${q} if ${p}.`,
+                `${q} whenever ${p}.`,
+                `${q} follows from ${p}.`,
+                `${p} implies ${q}.`,
+                `${p} only if ${q}.`,
+                `${q} when ${p}.`,
+                `${p} is sufficient for ${q}.`,
+                `${q} is necessary for ${p}.`,
+                `A necessary condition for ${p} is ${q}.`,
+                `A sufficient condition for ${q} is ${p}.`
+            ];
+
+            // Combine all translations
+            return expressions.join("\n");
+        }
+
+        // Function to construct propositions using variables, connectives, and symbols
+        function constructPropositions(input) {
+            // Extract the "if p, then q" format using a regular expression
+            const match = input.match(/if (.+), then (.+)/i);
+            if (!match) {
+                return "Invalid input. Please use the format: 'If [condition], then [result]'.";
+            }
+
+            const p = match[1].trim(); // Extract the condition (p)
+            const q = match[2].trim(); // Extract the result (q)
+
+            // Translate into logical symbols
+            const propositions = [
+                `Proposition: ${p} → ${q}`, // Standard conditional
+                `Negation: ¬${p} ∨ ${q}`, // Negated alternative
+                `Contrapositive: ¬${q} → ¬${p}`, // Contrapositive form
+                `Disjunction: ${q} ∨ ¬${p}`, // Disjunctive form
+                `Conjunction: ¬(${p} ∧ ¬${q})` // Equivalent conjunctive form
+            ];
+
+            // Combine all propositions
+            return propositions.join("\n");
+        }
+
+        // Function to handle user input and display output
+        function handleInput() {
+            const userInput = document.getElementById("userInput").value; // Get input from the text box
+            const translations = translateIfThen(userInput); // Translate the input into equivalent forms
+            const propositions = constructPropositions(userInput); // Construct logical propositions
+            document.getElementById("output").innerText =
+                "Translations:\n" + translations + "\n\nPropositions:\n" + propositions;
+        }
+    </script>
+</body>
+</html> -->
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logical Connectives & Conditional Statements</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+        h1, h2 {
+            color: #0056b3;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Translate Conditional Statements</h1>
+        <h2>Input Conditional Statements</h2>
+        <form id="conditional-form">
+            <label for="conditional-input">Enter a conditional statement:</label>
+            <input type="text" id="conditional-input" placeholder="E.g., If it rains, then I will stay home.">
+            <button type="button" onclick="translateStatement()">Translate</button>
+        </form>
+        <div id="translation-result" class="result"></div>
+
+        <h2>Logical Connectives and Propositions</h2>
+        <form id="logic-form">
+            <label for="proposition-1">Enter the first proposition (P):</label>
+            <input type="text" id="proposition-1" placeholder="E.g., It rains.">
+            
+            <label for="proposition-2">Enter the second proposition (Q):</label>
+            <input type="text" id="proposition-2" placeholder="E.g., I will stay home.">
+            
+            <button type="button" onclick="displayLogicalConnectives()">Submit</button>
+        </form>
+        <div id="logic-result" class="result"></div>
+    </div>
+
+    <script>
+        // Function to translate conditional statements
+        function translateStatement() {
+            const statement = document.getElementById("conditional-input").value;
+            let result = "";
+
+            if (statement.includes("If")) {
+                result = "Your statement is in conditional form.";
+            } else {
+                result = "Your statement is not in conditional form.";
+            }
+
+            document.getElementById("translation-result").innerText = result;
+        }
+        
+
+        // Function to display logical connectives
+        function displayLogicalConnectives() {
+            const p = document.getElementById("proposition-1").value.trim();
+            const q = document.getElementById("proposition-2").value.trim();
+            const resultDiv = document.getElementById("logic-result");
+
+            if (p === "" || q === "") {
+                resultDiv.innerText = "Please fill out both propositions.";
+                return;
+            }
+
+            const andStatement = `${p} AND ${q}`;
+            const orStatement = `${p} OR ${q}`;
+            const ifThenStatement = `If ${p}, then ${q}`;
+            const biConditionalStatement = `${p} IF AND ONLY IF ${q}`;
+            const negationStatement = `NOT (${p}) AND NOT (${q})`;
+
+            resultDiv.innerHTML = `
+                <strong>Logical Statements:</strong>
+                <ul>
+                    <li><strong>Conjunction (AND):</strong> ${andStatement}</li>
+                    <li><strong>Disjunction (OR):</strong> ${orStatement}</li>
+                    <li><strong>Conditional (If-Then):</strong> ${ifThenStatement}</li>
+                    <li><strong>Biconditional:</strong> ${biConditionalStatement}</li>
+                    <li><strong>Negation:</strong> ${negationStatement}</li>
+                </ul>
+            `;
+        }
+    </script>
+</body>
+</html>

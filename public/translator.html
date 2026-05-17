@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>If then Stranslations</title>
+</head>
+<body>
+    <div style="font-family: Arial, sans-serif; margin: 20px;">
+        <h2>Conditional Statement Translator and Proposition Builder</h2>
+        <p>Enter a conditional statement in the form: <strong>If [condition], then [result].</strong></p>
+        <input type="text" id="userInput" style="width: 80%; padding: 10px; font-size: 16px;" placeholder="e.g., If it rains, then I will stay home.">
+        <button onclick="handleInput()" style="padding: 10px 20px; font-size: 16px; margin-left: 10px;">Translate</button>
+        <pre id="output" style="margin-top: 20px; background: #f9f9f9; padding: 15px; font-size: 16px; border: 1px solid #ddd;"></pre>
+    </div>
+
+    <script>
+        // Function to translate "if-then" statements into various equivalent forms
+        function translateIfThen(input) {
+            // Normalize the input to lowercase for case-insensitive matching
+            const match = input.match(/if (.+), then (.+)/i);
+            // check the format of the input
+            if (!match) {
+                return "Invalid input. Please use the format: 'If [condition], then [result]'.";
+            }
+
+            const condition = match[1].trim(); // Extract the condition (p)
+            const result = match[2].trim();   // Extract the result (q)
+
+            const lowercaseCondition = condition.charAt(0).toLowerCase() + condition.slice(1);
+            const lowercaseResult = result.charAt(0).toLowerCase() + result.slice(1);
+        
+            // Different ways to express p → q in natural language
+        const expressions = [
+
+            `${result} unless it is not true that ${lowercaseCondition}.`,      // Avoiding double negatives
+            `${result} if ${lowercaseCondition}.`,
+            `${result} whenever ${lowercaseCondition}.`,
+            `${result} logically follows from the fact that ${lowercaseCondition}.`,
+            `${condition} implies that ${lowercaseResult}.`,
+            `${condition} is a sufficient condition for ${lowercaseResult}.`,
+            `${result} is a necessary condition for ${lowercaseCondition}.`,
+            `${result} happens only if ${lowercaseCondition}.`,
+            `A necessary condition for ${lowercaseCondition} is that ${lowercaseResult}.`,
+            `A sufficient condition for ${lowercaseResult} is that ${lowercaseCondition}.`
+        ];
+            // Combine all translations
+            return expressions.join("\n");
+
+        // Example usage: 
+            const input1 = "If it rains, then I will stay at home.";
+            const input2 = "If I study hard, then I will pass the exam.";
+            const input3 = "If John calls, then Mary will answer.";
+
+            console.log("Translation for Input 1:");
+            console.log(translateIfThen(input1));
+            console.log("\nTranslation for Input 2:");
+            console.log(translateIfThen(input2));
+            console.log("\nTranslation for Input 3:");
+            console.log(translateIfThen(input3));
+        }
+        
+
+        
+        // Function to construct propositions using variables, connectives, and symbols
+        function constructPropositions(input) {
+            const match = input.match(/if (.+), then (.+)/i);
+            if (!match) {
+                return "Invalid input. Please use the format: 'If [condition], then [result]'.";
+            }
+
+            const p = "p"; // Use symbolic form for the condition
+            const q = "q"; // Use symbolic form for the result
+
+            // Translate into logical symbols
+            const propositions = [
+                `${p} → ${q}`,         // Standard conditional
+                `¬${p} ∨ ${q}`,        // Negated alternative (disjunction)
+                `¬${q} → ¬${p}`,       // Contrapositive
+                `${q} ∨ ¬${p}`,        // Disjunctive form
+                `¬(${p} ∧ ¬${q})`,     // Equivalent conjunctive form
+                `${p} only if ${q} (¬${q} → ¬${p})`, // Logical equivalence of 'only if'
+                `${p} is sufficient for ${q}`,       // Sufficiency
+                `${q} is necessary for ${p} (¬${q} → ¬${p})`, // Necessity
+                `¬${p} ∨ ${q} (in disjunctive normal form)`   // Restating as disjunction
+            ];
+
+            // Combine all propositions
+            return propositions.join("\n");
+        }
+
+
+        function constructOtherPropositions(input) {
+            const match = input.match(/if (.+), then (.+)/i);
+            if (!match) {
+                return "Invalid input. Please use the format: 'If [condition], then [result]'.";
+            }
+
+            const p = "p"; // Use symbolic form for the condition
+            const q = "q"; // Use symbolic form for the result
+
+            // Translate into logical symbols
+            const otherPropositions = [
+                `${p} → ${q}`,         // Standard conditional
+                `¬${p} ∨ ${q}`,        // Negated alternative (disjunction)
+                `¬${q} → ¬${p}`,       // Contrapositive
+                `${q} ∨ ¬${p}`,        // Disjunctive form
+                `¬(${p} ∧ ¬${q})`      // Equivalent conjunctive form
+            ];
+            return otherPropositions.join("\n")
+        }
+        // Function to handle user input and display output
+        function handleInput() {
+            const userInput = document.getElementById("userInput").value; // Get input from the text box
+            const translations = translateIfThen(userInput); // Translate the input into equivalent forms
+            const propositions = constructPropositions(userInput); // Construct logical propositions
+            const otherPropositions = constructOtherPropositions(userInput); 
+
+            // Display results
+            document.getElementById("output").innerText =
+                "Translations:\n" + translations + "\n\nPropositions (Logical Symbols):\n" + propositions + "\n\nOther ways of expressing Propositions: \n" + otherPropositions;
+        }
+    
+    </script>
+</body>
+</html>

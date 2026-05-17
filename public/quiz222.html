@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propositional Logic Quiz</title>
+    <style>
+        body, html { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
+        .container { width: 80%; max-width: 800px; margin: 40px auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .question { margin: 20px 0; }
+        .answers label { display: block; padding: 8px; margin: 5px 0; background-color: #f8f8f8; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+        .answers input[type="radio"] { margin-right: 10px; }
+        button { padding: 10px 15px; background-color: #5cb85c; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        .explanation { margin-top: 10px; padding: 10px; background-color: #f0f0f0; border-left: 5px solid #ccc; display: none; }
+        .correct { border-left-color: #5cb85c; }
+        .incorrect { border-left-color: #d9534f; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quiz on Prositions</h1>
+        <div id="quizContainer"></div>
+        <div id="result" style="display: none;"></div>
+        <div id="return" style="display: non;" class="quiz-button"><a href='prologic.html' id="returnLink" style="display: none;" class="quiz-button">Return to Modules</a></div>
+    </div>
+
+    <!-- Firebase JS SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+        import { getDatabase, ref, update, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+            authDomain: "thiscreators.firebaseapp.com",
+            projectId: "thiscreators",
+            storageBucket: "thiscreators.firebasestorage.app",
+            messagingSenderId: "1070013773991",
+            appId: "1:1070013773991:web:0d17af4e19436d31370382",
+            measurementId: "G-203D81E0DN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+
+        let currentUser = null;
+        let attemptCount = 0;
+        let lastScore =0;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+
+                // Fetch current attempts from the database
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz1`);
+                onValue(userRef, snapshot => {
+                    const quizData = snapshot.val();
+                    attemptCount = quizData && quizData.attempts ? quizData.attempts : 0;
+                    lastScore = quizData && quizData.score?quizData.score:0;
+                    loadQuestion(currentQuestionIndex); // Start loading the quiz
+                });
+            } else {
+                window.location.href = "login.html"; // Redirect to login if no user
+            }
+        });
+        
+        const quizData = [
+  {
+    question: "Translate the following statement into a standard if-then form: 'Getting 100% on the final exam guarantees an A in the course.'",
+    answers: [
+      "If you get 100% on the final exam, then you will get an A in the course.",
+      "If you get an A in the course, then you got 100% on the final exam.",
+      "Getting an A in the course does not depend on getting 100% on the final exam."
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The phrase 'guarantees' indicates sufficiency, so the correct translation is 'If you get 100% on the final exam, then you will get an A in the course.'",
+  },
+  {
+    question: "Translate 'A passport is required to travel internationally' into if-then form.",
+    answers: [
+      "If you are traveling internationally, then you require a passport.",
+      "If you have a passport, then you are traveling internationally.",
+      "Traveling internationally does not require a passport."
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The statement indicates that having a passport is a necessary condition for international travel, so it translates to 'If you are traveling internationally, then you require a passport.'",
+  },
+  {
+    question: "How would you express 'You can only enter the club if you are a member' in if-then format?",
+    answers: [
+      "If you are a member, then you can enter the club.",
+      "If you can enter the club, then you are a member.",
+      "You are not a member if you cannot enter the club."
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The statement uses 'only if', which implies a necessary condition, translating to 'If you can enter the club, then you are a member.'",
+  },
+  {
+    question: "Convert 'She will go to the party unless she is sick' into an if-then statement.",
+    answers: [
+      "If she is sick, then she will not go to the party.",
+      "If she is not sick, then she will go to the party.",
+      "If she goes to the party, then she is not sick."
+    ],
+    correctAnswer: 0,
+    explanation:
+      "'Unless' in this context creates an exception condition, meaning if the condition (being sick) is met, the action (going to the party) will not happen.",
+  },
+  {
+    question: "What is the if-then form of 'Meeting the president follows from winning the national championship'?",
+    answers: [
+      "If you win the national championship, then you will meet the president.",
+      "If you meet the president, then you have won the national championship.",
+      "Winning the national championship is not necessary to meet the president."
+    ],
+    correctAnswer: 0,
+    explanation:
+      "'Follows from' suggests that the first event (winning the championship) leads to the second (meeting the president), thus 'If you win the national championship, then you will meet the president.'",
+  },
+  {
+    question: "Translate 'It rains every time I wash my car' into an if-then statement.",
+    answers: [
+      "If it rains, then I have washed my car.",
+      "If I wash my car, then it rains.",
+      "Washing my car is unrelated to it raining."
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The phrase 'every time' suggests that washing the car leads to it raining, so it translates to 'If I wash my car, then it rains.'",
+  },
+  {
+    question: "Express 'A high GPA is sufficient to get into a good university' in if-then form.",
+    answers: [
+      "If you get into a good university, then you have a high GPA.",
+      "If you have a high GPA, then you will get into a good university.",
+      "A high GPA is not necessary for getting into a good university."
+    ],
+    correctAnswer: 1,
+    explanation:
+      "'Sufficient' indicates that the condition (having a high GPA) ensures the outcome (getting into a good university).",
+  },
+  {
+    question: "Convert 'If it is sunny, then we will have the event outdoors' to its contrapositive.",
+    answers: [
+      "If we do not have the event outdoors, then it is not sunny.",
+      "If it is not sunny, then we will not have the event outdoors.",
+      "If we have the event outdoors, then it is sunny."
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The contrapositive inverts and negates both the hypothesis and conclusion, so it becomes 'If we do not have the event outdoors, then it is not sunny.'",
+  },
+  {
+    question: "How do you express 'If you don’t keep quiet, you will be asked to leave' in its converse?",
+    answers: [
+      "If you are asked to leave, then you did not keep quiet.",
+      "If you keep quiet, you will not be asked to leave.",
+      "Being asked to leave implies that you did not keep quiet."
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The converse swaps the hypothesis and conclusion, resulting in 'If you are asked to leave, then you did not keep quiet.'",
+  },
+  {
+    question: "Translate 'To pass the class, it is necessary to complete all assignments' into if-then format.",
+    answers: [
+      "If you complete all assignments, then you pass the class.",
+      "If you do not complete all assignments, then you do not pass the class.",
+      "If you pass the class, then you have completed all assignments."
+    ],
+    correctAnswer: 2,
+    explanation:
+      "The phrase 'it is necessary' indicates a prerequisite condition, hence 'If you pass the class, then you have completed all assignments.'",
+  },
+];
+
+
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuestion(index) {
+            const data = quizData[index];
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.innerHTML = `
+                <div class="question">${data.question}</div>
+                <div class="answers">
+                    ${data.answers.map((answer, idx) =>
+                        `<label><input type="radio" name="q${index}" value="${idx}">${answer}</label>`
+                    ).join('')}
+                </div>
+                <button id="submitButton">Done</button>
+                <div class="explanation"></div>
+            `;
+            document.getElementById('submitButton').addEventListener('click', submitAnswer);
+        }
+
+        function submitAnswer() {
+            const data = quizData[currentQuestionIndex];
+            const radios = document.querySelectorAll(`input[name="q${currentQuestionIndex}"]`);
+            const explanationDiv = document.querySelector('.explanation');
+            let answered = false;
+
+            radios.forEach((radio, index) => {
+                if (radio.checked) {
+                    answered = true;
+                    let explText = data.explanation;
+                    if (parseInt(radio.value) === data.correctAnswer) {
+                        score++;
+                        explanationDiv.className = 'explanation correct';
+                    } else {
+                        explanationDiv.className = 'explanation incorrect';
+                    }
+                    explanationDiv.innerHTML = explText;
+                    explanationDiv.style.display = 'block';
+                    document.querySelector('button').disabled = true;
+                    setTimeout(() => {
+                        if (currentQuestionIndex + 1 < quizData.length) {
+                            currentQuestionIndex++;
+                            loadQuestion(currentQuestionIndex);
+                        } else {
+                            showFinalScore();
+                        }
+                    }, 3000);
+                }
+            });
+
+            if (!answered) alert('Please select an answer.');
+        }
+
+        function showFinalScore() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('result').textContent = `Quiz Completed! Your score: ${score}/${quizData.length}`;
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('returnLink').style.display='block';
+            document.getElementById('return').style.display='block';
+
+            
+
+            if (currentUser) {
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/propositional_logic/quiz2`);
+                attemptCount++; // Increment attempt count
+                update(userRef, {
+                    score: score >lastScore?score:lastScore,
+                    total: quizData.length,
+                    attempts: attemptCount,
+                    completed: true
+                })
+                .then(() => console.log("Quiz score and attempts updated successfully."))
+                .catch(error => console.error("Error updating score:", error));
+            }
+        }
+
+        window.onload = () => loadQuestion(currentQuestionIndex);
+    </script>
+</body>
+</html>

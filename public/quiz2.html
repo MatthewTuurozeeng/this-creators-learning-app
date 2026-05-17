@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boolean Functions Quiz</title>
+    <style>
+        body, html { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
+        .container { width: 80%; max-width: 800px; margin: 40px auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .question { margin: 20px 0; }
+        .answers label { display: block; padding: 8px; margin: 5px 0; background-color: #f8f8f8; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+        .answers input[type="radio"] { margin-right: 10px; }
+        button { padding: 10px 15px; background-color: #5cb85c; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        .explanation { margin-top: 10px; padding: 10px; background-color: #f0f0f0; border-left: 5px solid #ccc; display: none; }
+        .correct { border-left-color: #5cb85c; }
+        .incorrect { border-left-color: #d9534f; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Boolean Functions Quiz</h1>
+        <div id="quizContainer"></div>
+        <div id="result" style="display: none;"></div>
+        <div id="return" style="display: non;" class="quiz-button"><a href='boolean.html' id="returnLink" style="display: none;" class="quiz-button">Return to Modules</a></div>
+
+        
+    </div>
+
+    <!-- Firebase JS SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+        import { getDatabase, ref, update, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+            authDomain: "thiscreators.firebaseapp.com",
+            projectId: "thiscreators",
+            storageBucket: "thiscreators.firebasestorage.app",
+            messagingSenderId: "1070013773991",
+            appId: "1:1070013773991:web:0d17af4e19436d31370382",
+            measurementId: "G-203D81E0DN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+
+        let currentUser = null;
+        let attemptCount = 0;
+        let lastScore =0;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+
+                // Fetch current attempts from the database
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz2`);
+                onValue(userRef, snapshot => {
+                    const quizData = snapshot.val();
+                    attemptCount = quizData && quizData.attempts ? quizData.attempts : 0;
+                    lastScore = quizData && quizData.score?quizData.score:0;
+                    loadQuestion(currentQuestionIndex); // Start loading the quiz
+                });
+            } else {
+                window.location.href = "index.html"; // Redirect to login if no user
+            }
+        });
+
+        const quizData = [
+  {
+    question: "What is a literal in Boolean algebra?",
+    answers: [
+      "A Boolean variable or its complement",
+      "A product of Boolean variables",
+      "A sum of Boolean variables",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "A literal is defined as a Boolean variable or its complement (e.g., x or x̅).",
+  },
+  {
+    question: "What is a minterm in Boolean algebra?",
+    answers: [
+      "A Boolean product with one variable",
+      "A Boolean product of literals representing one row in a truth table with an output of 1",
+      "A Boolean sum of variables",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "A minterm is a Boolean product of literals that corresponds to a single row in a truth table where the output is 1.",
+  },
+  {
+    question: "How do you form a Sum-of-Products (DNF) representation of a Boolean function?",
+    answers: [
+      "By summing all minterms where the output is 1",
+      "By summing all maxterms where the output is 0",
+      "By multiplying all literals directly",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The Sum-of-Products form (or Disjunctive Normal Form) is created by summing the minterms for all rows where the output is 1.",
+  },
+  {
+    question: "What does the Product-of-Sums (CNF) form represent?",
+    answers: [
+      "The complement of terms that give an output of 0",
+      "The product of sums where the output is 0",
+      "The product of literals for all rows where the output is 1",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The Product-of-Sums if the product of sums where the output is 0",
+  },
+  {
+    question:
+      "Which minterm corresponds to the Boolean function F(x, y, z) = xyz?",
+    answers: [
+      "The row where x = 0, y = 0, z = 0",
+      "The row where x = 1, y = 1, z = 1",
+      "The row where x = 0, y = 1, z = 0",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The minterm xyz corresponds to the row where all three variables are 1 (x = 1, y = 1, z = 1).",
+  },
+  {
+    question:
+      "What is the Sum-of-Products (DNF) form for the function F(x, y) with the truth table rows x=0, y=1, f=1 and x=1, y=0, f=1?",
+    answers: [
+      "f(x, y) = xy",
+      "f(x, y) = x̅y + xy̅",
+      "f(x, y) = xy + x̅y",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The rows x = 0, y = 1 and x = 1, y = 0 have outputs of 1, so the Sum-of-Products form is x̅y + xy̅.",
+  },
+  {
+    question: "What is the Product-of-Sums form for the function F(x, y) = xy?",
+    answers: [
+      "f(x, y) = (x + y)(x̅ + y̅)",
+      "f(x, y) = (x + y̅)(x̅ + y)",
+      "f(x, y) = (y + y̅)(x + y)(x̅ + y)",
+    ],
+    correctAnswer: 2,
+    explanation:
+      "For product of sum,we are interested in rows that give a 0. The function f(x,y)=xy will be 0 for any other input apart form x=1 and y=1",
+  },
+  {
+    question: "Which method can convert a truth table into a Boolean expression?",
+    answers: [
+      "Using only the Sum-of-Products form",
+      "Using either Sum-of-Products or Product-of-Sums forms",
+      "Using only the Product-of-Sums form",
+    ],
+    correctAnswer: 1,
+    explanation:
+      "Both the Sum-of-Products (DNF) and Product-of-Sums (CNF) forms can be used to represent Boolean functions from truth tables.",
+  },
+  {
+    question:
+      "For the Boolean function F(x, y, z) = xyz + x̅y̅z, what rows in the truth table have an output of 1?",
+    answers: [
+      "Rows where x = 1, y = 1, z = 1 and x = 0, y = 0, z = 1",
+      "Rows where x = 0, y = 1, z = 1 and x = 1, y = 0, z = 0",
+      "Rows where x = 1, y = 0, z = 0 and x = 0, y = 0, z = 0",
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The function F(x, y, z) = xyz + x̅y̅z is true for rows where x = 1, y = 1, z = 1 and x = 0, y = 0, z = 1.",
+  },
+  {
+    question:
+      "What is the simplified Boolean expression for F(x, y, z) = xyz + x̅y + yz?",
+    answers: [
+      "F(x, y, z) = xyz + x̅y + yz",
+      "F(x, y, z) = xz + yz",
+      "F(x, y, z) = xz + y",
+    ],
+    correctAnswer: 2,
+    explanation:
+      "The Boolean expression simplifies to F(x, y, z) = xz + y using distribution and combining terms.",
+  },
+];
+
+
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuestion(index) {
+            const data = quizData[index];
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.innerHTML = `
+                <div class="question">${data.question}</div>
+                <div class="answers">
+                    ${data.answers.map((answer, idx) =>
+                        `<label><input type="radio" name="q${index}" value="${idx}">${answer}</label>`
+                    ).join('')}
+                </div>
+                <button id="submitButton">Done</button>
+                <div class="explanation"></div>
+            `;
+            document.getElementById('submitButton').addEventListener('click', submitAnswer);
+        }
+
+        function submitAnswer() {
+            const data = quizData[currentQuestionIndex];
+            const radios = document.querySelectorAll(`input[name="q${currentQuestionIndex}"]`);
+            const explanationDiv = document.querySelector('.explanation');
+            let answered = false;
+
+            radios.forEach((radio, index) => {
+                if (radio.checked) {
+                    answered = true;
+                    let explText = data.explanation;
+                    if (parseInt(radio.value) === data.correctAnswer) {
+                        score++;
+                        explanationDiv.className = 'explanation correct';
+                    } else {
+                        explanationDiv.className = 'explanation incorrect';
+                    }
+                    explanationDiv.innerHTML = explText;
+                    explanationDiv.style.display = 'block';
+                    document.querySelector('button').disabled = true;
+                    setTimeout(() => {
+                        if (currentQuestionIndex + 1 < quizData.length) {
+                            currentQuestionIndex++;
+                            loadQuestion(currentQuestionIndex);
+                        } else {
+                            showFinalScore();
+                        }
+                    }, 3000);
+                }
+            });
+
+            if (!answered) alert('Please select an answer.');
+        }
+
+        function showFinalScore() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('result').textContent = `Quiz Completed! Your score: ${score}/${quizData.length}`;
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('returnLink').style.display='block';
+
+
+            if (currentUser) {
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/booleans/quiz2`);
+                attemptCount++; // Increment attempt count
+                update(userRef, {
+                    score: score >lastScore?score:lastScore,
+                    total: quizData.length,
+                    attempts: attemptCount,
+                    completed: true
+                })
+                .then(() => console.log("Quiz score and attempts updated successfully."))
+                .catch(error => console.error("Error updating score:", error));
+            }
+        }
+
+        window.onload = () => loadQuestion(currentQuestionIndex);
+    </script>
+</body>
+</html>

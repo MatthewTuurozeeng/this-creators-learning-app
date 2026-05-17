@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set Theory Quiz</title>
+    <style>
+        body, html { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; color: #333; }
+        .container { width: 80%; max-width: 800px; margin: 40px auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .question { margin: 20px 0; }
+        .answers label { display: block; padding: 8px; margin: 5px 0; background-color: #f8f8f8; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+        .answers input[type="radio"] { margin-right: 10px; }
+        button { padding: 10px 15px; background-color: #5cb85c; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        .explanation { margin-top: 10px; padding: 10px; background-color: #f0f0f0; border-left: 5px solid #ccc; display: none; }
+        .correct { border-left-color: #5cb85c; }
+        .incorrect { border-left-color: #d9534f; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Set Theory Quiz</h1>
+        <div id="quizContainer"></div>
+        <div id="result" style="display: none;"></div>
+        <div id="return" style="display: non;" class="quiz-button"><a href='set-theory.html' id="returnLink" style="display: none;" class="quiz-button">Return to Modules</a></div>
+    </div>
+
+    <!-- Firebase JS SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+        import { getDatabase, ref, update, onValue } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCb8IJrvw-F6mYxzUdeSdqPblxs0pasUN4",
+            authDomain: "thiscreators.firebaseapp.com",
+            projectId: "thiscreators",
+            storageBucket: "thiscreators.firebasestorage.app",
+            messagingSenderId: "1070013773991",
+            appId: "1:1070013773991:web:0d17af4e19436d31370382",
+            measurementId: "G-203D81E0DN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+
+        let currentUser = null;
+        let attemptCount = 0;
+        let lastScore =0;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+
+                // Fetch current attempts from the database
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/set_theory/quiz1`);
+                onValue(userRef, snapshot => {
+                    const quizData = snapshot.val();
+                    attemptCount = quizData && quizData.attempts ? quizData.attempts : 0;
+                    lastScore = quizData && quizData.score?quizData.score:0;
+                    loadQuestion(currentQuestionIndex); // Start loading the quiz
+                });
+            } else {
+                window.location.href = "index.html"; // Redirect to login if no user
+            }
+        });
+
+        const quizData = [
+  {
+    question: "What does the set difference A − B represent?",
+    answers: [
+      "The set of elements in both A and B",
+      "The set of elements in A that are not in B",
+      "The set of elements in B that are not in A"
+    ],
+    correctAnswer: 1,
+    explanation:
+      "The set difference A − B contains elements that are in A but not in B."
+  },
+  {
+    question: "If U is the set of all whole numbers less than 20, what is the complement of the set {x | x is even}?",
+    answers: [
+      "{1, 3, 5, 7, 9, 11, 13, 15, 17, 19}",
+      "{2, 4, 6, 8, 10, 12, 14, 16, 18}",
+      "{0, 1, 2, 3, 4, ... 19}"
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The complement of a set of even numbers under 20 includes all odd numbers under 20."
+  },
+  {
+    question: "Translate the following into set builder notation: The set of all x such that x is a prime number less than 10.",
+    answers: [
+      "{x | x is a prime number and x < 10}",
+      "{x ∈ N | x > 10 and x is prime}",
+      "{x | x is divisible by 2}"
+    ],
+    correctAnswer: 0,
+    explanation:
+      "Set builder notation for describing the set of prime numbers less than 10 is {x | x is a prime number and x < 10}."
+  },
+  {
+    question: "What is the Cartesian product of set A = {1, 2} and set B = {red, blue}?",
+    answers: [
+      "{(1, red), (1, blue), (2, red), (2, blue)}",
+      "{(red, 1), (blue, 1), (red, 2), (blue, 2)}",
+      "{1, 2, red, blue}"
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The Cartesian product of sets A and B is the set of all ordered pairs (a, b), where a ∈ A and b ∈ B."
+  },
+  {
+    question: "How is the union of sets A = {x | x is a letter in the word 'apple'} and B = {x | x is a letter in the word 'peach'} expressed?",
+    answers: [
+      "{a, p, l, e, h, c}",
+      "{a, e, p}",
+      "{p, l, e}"
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The union of sets A and B includes all distinct elements that appear in either set."
+  },
+  {
+    question: "If A = {2, 4, 6} and B = {1, 2, 3, 4, 5}, what is A ∩ B?",
+    answers: [
+      "{2, 4}",
+      "{6}",
+      "{1, 3, 5}"
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The intersection of sets A and B, denoted as A ∩ B, consists of elements that are common to both sets, which are {2, 4}."
+  },
+  {
+    question: "What does A ∪ B = {x | x ∈ A ∨ x ∈ B} mean?",
+    answers: [
+      "A ∪ B includes all elements that are in either A or B.",
+      "A ∪ B includes all elements that are in both A and B.",
+      "A ∪ B is the set of all elements that are neither in A nor in B."
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The union of sets A and B includes all elements that are either in A, in B, or in both."
+  },
+  {
+    question: "Using De Morgan's Laws, how would you express the complement of the union of sets A and B?",
+    answers: [
+      "A ∪ B = A ∩ B",
+      "A ∪ B = Ā ∩ B̄",
+      "A ∪ B = Ā ∪ B̄"
+    ],
+    correctAnswer: 1,
+    explanation:
+      "According to De Morgan's Laws, the complement of the union of two sets A and B is equal to the intersection of the complements of A and B."
+  },
+  {
+    question: "What is the complement of the set {x | x < 5} when U = {1, 2, 3, ..., 10}?",
+    answers: [
+      "{5, 6, 7, 8, 9, 10}",
+      "{1, 2, 3, 4, 5}",
+      "{1, 2, 3, 4}"
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The complement of the set {x | x < 5} in the universe set U = {1, 2, 3, ..., 10} includes all numbers from 5 to 10."
+  },
+  {
+    question: "What is the result of A − B if A = {1, 2, 3, 4, 5} and B = {2, 4}?",
+    answers: [
+      "{1, 3, 5}",
+      "{2, 4}",
+      "{1, 2, 3, 4, 5}"
+    ],
+    correctAnswer: 0,
+    explanation:
+      "The difference of sets A and B, denoted A − B, contains elements that are in A but not in B, which are {1, 3, 5}."
+  }
+];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuestion(index) {
+            const data = quizData[index];
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.innerHTML = `
+                <div class="question">${data.question}</div>
+                <div class="answers">
+                    ${data.answers.map((answer, idx) =>
+                        `<label><input type="radio" name="q${index}" value="${idx}">${answer}</label>`
+                    ).join('')}
+                </div>
+                <button id="submitButton">Done</button>
+                <div class="explanation"></div>
+            `;
+            document.getElementById('submitButton').addEventListener('click', submitAnswer);
+        }
+
+        function submitAnswer() {
+            const data = quizData[currentQuestionIndex];
+            const radios = document.querySelectorAll(`input[name="q${currentQuestionIndex}"]`);
+            const explanationDiv = document.querySelector('.explanation');
+            let answered = false;
+
+            radios.forEach((radio, index) => {
+                if (radio.checked) {
+                    answered = true;
+                    let explText = data.explanation;
+                    if (parseInt(radio.value) === data.correctAnswer) {
+                        score++;
+                        explanationDiv.className = 'explanation correct';
+                    } else {
+                        explanationDiv.className = 'explanation incorrect';
+                    }
+                    explanationDiv.innerHTML = explText;
+                    explanationDiv.style.display = 'block';
+                    document.querySelector('button').disabled = true;
+                    setTimeout(() => {
+                        if (currentQuestionIndex + 1 < quizData.length) {
+                            currentQuestionIndex++;
+                            loadQuestion(currentQuestionIndex);
+                        } else {
+                            showFinalScore();
+                        }
+                    }, 3000);
+                }
+            });
+
+            if (!answered) alert('Please select an answer.');
+        }
+
+        function showFinalScore() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('result').textContent = `Quiz Completed! Your score: ${score}/${quizData.length}`;
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('returnLink').style.display='block';
+            document.getElementById('return').style.display='block';
+
+            
+            
+        
+
+            if (currentUser) {
+                const userRef = ref(database, `users/${currentUser.uid}/quizzes/set_theory/quiz1`);
+                attemptCount++; // Increment attempt count
+                update(userRef, {
+                    score: score >lastScore?score:lastScore,
+                    total: quizData.length,
+                    attempts: attemptCount,
+                    completed: true
+                })
+                .then(() => console.log("Quiz score and attempts updated successfully."))
+                .catch(error => console.error("Error updating score:", error));
+            }
+        }
+
+        window.onload = () => loadQuestion(currentQuestionIndex);
+    </script>
+</body>
+</html>
